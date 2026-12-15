@@ -1,0 +1,39 @@
+{
+  "$schema": "../text.schema.json",
+  "slug": "assassino-de-emocoes",
+  "title": "Assassino de Emoções",
+  "type": "poem",
+  "date": "2019-04-08",
+  "content": [
+    [
+      "Sofrendo, ao vão clama.",
+      "Hoje abrigo de desespero,",
+      "Ontem quem não mais ama",
+      "Aquele resquício de emoção,",
+      "Suficiente,",
+      "Agora expectorado aos pés de todo o mal,",
+      "Um dia talhado no peito especial",
+      "De quem sabia o que o fazia saber.",
+      "Saberes...",
+      "Com o incêndio que começa,",
+      "Seus pensares inflamáveis",
+      "Põem martírio na cabeça:",
+      "Reflexão tão desmedida,",
+      "Sabe tanto sobre a vida",
+      "Que de vida nada sabe.",
+      "Mas sabendo sem saber,",
+      "Sente tudo como é",
+      "À sua imensa frenesia:",
+      "Declama que consciência",
+      "Amputa toda a poesia",
+      "Que, com gana, se mete",
+      "No âmago morto de quem há."
+    ],
+    [
+      "Esse câncer hoje espanca,",
+      "Com tosca displicência,",
+      "Tudo o que há de belo",
+      "No que rege a existência."
+    ]
+  ]
+}

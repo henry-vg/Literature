@@ -1,0 +1,36 @@
+{
+  "$schema": "../text.schema.json",
+  "slug": "vida",
+  "title": "Vida",
+  "type": "poem",
+  "date": "2018-06-19",
+  "content": [
+    ["Cheio de tempo,", "Vazio de vida,", "Sou."],
+    [
+      "Cria-se a eterna delonga",
+      "Dos prazeres não vividos,",
+      "Das vivências mais deformes..."
+    ],
+    [
+      "Pari a presente certeza",
+      "Da vida coitada,",
+      "Filha da falha.",
+      "Minha falha."
+    ],
+    [
+      "Tal acerto se faz certo,",
+      "Já que não é lei",
+      "Que vida boa",
+      "É rica de glórias?"
+    ],
+    ["Regra cuspida", "Por alguéns que desconhecem", "Vida."],
+    [
+      "Decreto vida ser boa",
+      "Ao lado do que se quer.",
+      "E decreto o querer:",
+      "Fazer por prazer",
+      "Coisa qualquer."
+    ],
+    ["Nova regra cuspida", "Por alguém que desconhece", "Vida."]
+  ]
+}

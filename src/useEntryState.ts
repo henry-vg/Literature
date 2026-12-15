@@ -1,0 +1,34 @@
+import { useDeferredValue, useSyncExternalStore } from "react";
+import { useLocation } from "react-router";
+
+const listeners = new Set<() => void>();
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+export function useEntryState<T>(
+  scope: string,
+): [T | undefined, (value: T) => void, boolean] {
+  const storageKey = `${scope}:${useLocation().key}`;
+  const current = useSyncExternalStore(
+    subscribe,
+    () => sessionStorage.getItem(storageKey),
+    () => null,
+  );
+  const stored = useDeferredValue(current);
+
+  function store(value: T) {
+    sessionStorage.setItem(storageKey, JSON.stringify(value));
+    listeners.forEach((listener) => listener());
+  }
+
+  return [
+    stored === null ? undefined : (JSON.parse(stored) as T),
+    store,
+    stored !== current,
+  ];
+}

@@ -1,0 +1,87 @@
+{
+  "site": {
+    "title": "Henry Galletto",
+    "tagline": "Literatura",
+    "description": "Prosa e poesia de Henry Galletto.",
+    "documentTitle": "{{site}} | {{tagline}}"
+  },
+  "navigation": {
+    "label": "Principal",
+    "reading": "Leitura",
+    "archive": "Arquivo",
+    "backToTop": "Voltar ao topo"
+  },
+  "loading": "Carregando",
+  "appearance": {
+    "light": "Modo claro",
+    "dark": "Modo escuro"
+  },
+  "textType": {
+    "prose": "Prosa",
+    "poem": "Poema"
+  },
+  "textTypeFilter": {
+    "label": "Tipo de texto",
+    "any": "Qualquer tipo"
+  },
+  "order": {
+    "label": "Ordenar por:",
+    "newest": "Mais recentes",
+    "oldest": "Mais antigos",
+    "titleAsc": "Título de A a Z",
+    "titleDesc": "Título de Z a A",
+    "shortest": "Mais curtos",
+    "longest": "Mais longos",
+    "random": "Ao acaso",
+    "reshuffle": "Sortear de novo"
+  },
+  "reading": {
+    "title": "Textos",
+    "empty": "Ainda não há textos publicados.",
+    "emptyType": "Nenhum texto deste tipo.",
+    "continue": "Continuar a leitura",
+    "loadMore": "Mostrar mais textos"
+  },
+  "archive": {
+    "title": "Arquivo",
+    "description": "Índice dos textos de Henry Galletto, com busca por título e conteúdo e filtros por tipo e ano.",
+    "search": "Buscar nos textos",
+    "searchPlaceholder": "Buscar nos textos…",
+    "field": {
+      "legend": "Buscar em",
+      "title": "Título",
+      "content": "Conteúdo"
+    },
+    "year": {
+      "label": "Ano de publicação",
+      "any": "Qualquer ano"
+    },
+    "orderLabel": "Ordenação",
+    "count_one": "{{count, number}} texto",
+    "count_other": "{{count, number}} textos",
+    "empty": "Nenhum texto encontrado.",
+    "clear": "Limpar a busca",
+    "loadMore": "Mostrar mais textos"
+  },
+  "text": {
+    "readingTime_one": "{{count, number}} min de leitura",
+    "readingTime_other": "{{count, number}} min de leitura",
+    "pageOf": "Página {{page, number}} de {{total, number}}",
+    "pagination": "Páginas do texto",
+    "page": "Página {{page, number}}",
+    "previous": "Anterior",
+    "next": "Próxima",
+    "notFound": "Texto não encontrado",
+    "notFoundDescription": "Não há um texto neste endereço. Ele pode ter mudado de lugar.",
+    "toArchive": "Procurar no arquivo"
+  },
+  "notFound": {
+    "title": "Página não encontrada",
+    "description": "Não há uma página neste endereço.",
+    "back": "Voltar à leitura"
+  },
+  "error": {
+    "title": "Algo deu errado",
+    "description": "Não foi possível carregar esta página. Tente de novo em instantes."
+  }
+}

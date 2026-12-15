@@ -1,0 +1,14 @@
+{
+  "slug": "duis-elementum",
+  "title": "Duis elementum",
+  "type": "poem",
+  "date": "2024-03-02",
+  "chapters": [
+    {
+      "content": [["Lorem ipsum dolor sit amet.", "Nunc lacinia congue est."]]
+    },
+    {
+      "content": [["Donec sodales interdum.", "Aenean laoreet semper."]]
+    }
+  ]
+}

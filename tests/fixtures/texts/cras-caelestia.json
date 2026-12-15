@@ -1,0 +1,14 @@
+{
+  "slug": "cras-caelestia",
+  "title": "Cras caelestia",
+  "type": "poem",
+  "date": "2026-11",
+  "content": [
+    ["Lorem ipsum dolor sit amet,", "consectetuer adipiscing elit."],
+    [
+      "Donec vitae mi, sed lacus,",
+      "    pluviae per silentia",
+      "et tempora mollia."
+    ]
+  ]
+}

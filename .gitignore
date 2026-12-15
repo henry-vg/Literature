@@ -1,0 +1,7 @@
+node_modules/
+build/
+.react-router/
+artifacts/
+*.local
+.claude/settings.local.json
+CLAUDE.local.md
