@@ -1,0 +1,70 @@
+{
+  "siteTitle": "Caderno de Campo",
+  "pageTitle": "{{page}} · {{journal}}",
+  "pageDescription": "Uma nota de campo entre terra e mar.",
+  "language": {
+    "label": "Idioma",
+    "name": "Português (Brasil)",
+    "short": "PT",
+    "current": "{{label}} · {{short}} · {{name}}"
+  },
+  "appearance": {
+    "label": "Aparência",
+    "current": "{{label}} · {{mode}}",
+    "light": "Claro",
+    "dark": "Escuro",
+    "system": "Sistema"
+  },
+  "navigation": {
+    "note": "A nota",
+    "backToTop": "Voltar ao topo"
+  },
+  "hero": {
+    "region": "Litoral atlântico",
+    "title": "Entre terra <lineBreak/>e <emphasis>mar.</emphasis>",
+    "intro": "Uma caminhada pela costa, onde o vento muda de direção e a maré redesenha o caminho.",
+    "readNote": "Ler a nota",
+    "imageAlt": "Falésias verdes sobre o Atlântico, com promontórios encobertos pela névoa.",
+    "caption": "O encontro das falésias com o Atlântico."
+  },
+  "note": {
+    "title": "Antes que a maré suba",
+    "body": "Do alto da falésia, o caminho parece contínuo. Perto da água, há trechos que só aparecem na maré baixa. Vale parar para observar a água antes de decidir por onde seguir."
+  },
+  "startup": {
+    "mockError": "Não foi possível iniciar a simulação. Recarregue a página para tentar novamente."
+  },
+  "notFound": {
+    "title": "Página não encontrada",
+    "description": "Não há uma página neste endereço.",
+    "back": "Voltar ao início"
+  },
+  "records": {
+    "title": "Registros da costa",
+    "loading": "Carregando registros…",
+    "empty": "Ainda não há registros da costa.",
+    "error": "Não foi possível carregar os registros.",
+    "retry": "Tentar novamente",
+    "count_one": "{{count, number}} registro",
+    "count_other": "{{count, number}} registros",
+    "kind": {
+      "headland": "Promontório",
+      "tidalPool": "Piscina de maré",
+      "coastalTrail": "Trilha costeira"
+    }
+  },
+  "recordDetail": {
+    "back": "Voltar aos registros da costa",
+    "notFound": "Registro não encontrado",
+    "notFoundDescription": "Esta entrada não foi encontrada nos registros da costa.",
+    "date": "Data da observação",
+    "distance": "Distância percorrida",
+    "photoCaption": "Falésias do Atlântico · Uma vista da costa",
+    "kindNotes": {
+      "headland": "Um promontório avança sobre o mar. Do alto da crista exposta, é possível avistar a costa nas duas direções.",
+      "tidalPool": "Uma piscina de maré retém água salgada quando a maré baixa. As fendas das rochas abrigam pequenos animais marinhos.",
+      "coastalTrail": "Uma trilha costeira acompanha a orla ou o terreno logo atrás dela, onde a paisagem pode mudar a cada curva."
+    },
+    "title": "{{kind}} · {{id}}"
+  }
+}

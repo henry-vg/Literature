@@ -1,0 +1,20 @@
+[
+  {
+    "id": "ATL-014",
+    "kind": "headland",
+    "observedOn": "2026-05-18",
+    "distanceKm": 4.2
+  },
+  {
+    "id": "ATL-013",
+    "kind": "tidalPool",
+    "observedOn": "2026-05-12",
+    "distanceKm": 1.6
+  },
+  {
+    "id": "ATL-012",
+    "kind": "coastalTrail",
+    "observedOn": "2026-05-08",
+    "distanceKm": 6.8
+  }
+]

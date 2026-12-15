@@ -1,0 +1,70 @@
+{
+  "siteTitle": "Field Journal",
+  "pageTitle": "{{page}} · {{journal}}",
+  "pageDescription": "A field note between land and sea.",
+  "language": {
+    "label": "Language",
+    "name": "English",
+    "short": "EN",
+    "current": "{{label}} · {{short}} · {{name}}"
+  },
+  "appearance": {
+    "label": "Appearance",
+    "current": "{{label}} · {{mode}}",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "navigation": {
+    "note": "The note",
+    "backToTop": "Back to top"
+  },
+  "hero": {
+    "region": "Atlantic coast",
+    "title": "Between land <lineBreak/>and <emphasis>sea.</emphasis>",
+    "intro": "A walk along the coast, where the wind shifts and the tide redraws the path.",
+    "readNote": "Read the note",
+    "imageAlt": "Green cliffs above the Atlantic, with headlands fading into the mist.",
+    "caption": "Where the cliffs meet the Atlantic."
+  },
+  "note": {
+    "title": "Before the tide comes in",
+    "body": "From the cliff top, the path looks unbroken. Closer to the water, some stretches only appear at low tide. It’s worth pausing to watch the water before choosing where to go."
+  },
+  "startup": {
+    "mockError": "The mock connection could not start. Reload the page to try again."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "There is no page at this address.",
+    "back": "Back to home"
+  },
+  "records": {
+    "title": "Coastal records",
+    "loading": "Loading records…",
+    "empty": "No coastal records yet.",
+    "error": "The records could not be loaded.",
+    "retry": "Try again",
+    "count_one": "{{count, number}} entry",
+    "count_other": "{{count, number}} entries",
+    "kind": {
+      "headland": "Headland",
+      "tidalPool": "Tidal pool",
+      "coastalTrail": "Coastal trail"
+    }
+  },
+  "recordDetail": {
+    "back": "Back to coastal records",
+    "notFound": "Record not found",
+    "notFoundDescription": "This entry could not be found in the coastal records.",
+    "date": "Observed on",
+    "distance": "Distance walked",
+    "photoCaption": "Atlantic cliffs · A view of the coast",
+    "kindNotes": {
+      "headland": "A headland projects into the sea. Its exposed crest can offer views of the coastline in both directions.",
+      "tidalPool": "A tidal pool holds seawater after the tide recedes. Rock crevices shelter small marine life.",
+      "coastalTrail": "A coastal trail follows the shore or the terrain just inland, where the view can shift with every bend."
+    },
+    "title": "{{kind}} · {{id}}"
+  }
+}
