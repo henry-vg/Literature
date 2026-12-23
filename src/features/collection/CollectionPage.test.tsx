@@ -269,7 +269,7 @@ describe("CollectionPage", () => {
   });
 
   describe("index view", () => {
-    it("lists texts with their dates, titles and first lines", async () => {
+    it("lists texts with their dates, reading times, titles and first lines", async () => {
       await renderCollection("/?vista=indice");
 
       expect(document.title).toBe("Henry Galletto | Literatura");
@@ -278,6 +278,7 @@ describe("CollectionPage", () => {
       expect(indexTitles()).toHaveLength(20);
       const [first] = within(screen.getByRole("list")).getAllByRole("listitem");
       expect(within(first).getByText("18 dez. 2026")).toBeTruthy();
+      expect(within(first).getByText("1 min de leitura")).toBeTruthy();
       expect(
         within(first)
           .getByRole("link", { name: "Aenean sidera" })
