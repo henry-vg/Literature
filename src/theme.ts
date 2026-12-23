@@ -5,8 +5,10 @@ import { ChevronIcon } from "./icons";
 type FontFamilies = { display: string; text: string; ui: string };
 
 type Layout = {
+  pageWidth: string;
   textSize: string;
   smallScreenTextSize: string;
+  feedTextSize: string;
   textSizesPerLine: string;
   marginColumn: string;
   marginGap: string;
@@ -29,8 +31,10 @@ export const theme = createTheme({
   cssVariables: { colorSchemeSelector: "data" },
   fontFamily,
   layout: {
+    pageWidth: "68rem",
     textSize: "1.0625rem",
     smallScreenTextSize: "1rem",
+    feedTextSize: "1rem",
     textSizesPerLine: "35",
     marginColumn: "8.5rem",
     marginGap: "3rem",

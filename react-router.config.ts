@@ -1,15 +1,15 @@
 import type { Config } from "@react-router/dev/config";
 import { copyFile } from "node:fs/promises";
 import { join } from "node:path";
-import { searchIndexFields } from "./src/features/archive/search";
-import { buildSearchIndex } from "./src/features/archive/searchIndex.server";
+import { searchIndexFields } from "./src/features/collection/search";
+import { buildSearchIndex } from "./src/features/collection/searchIndex.server";
 import {
   contentDirectory,
   readCollection,
 } from "./src/features/texts/collection.server";
 import { paginate } from "./src/features/texts/pagination";
 import {
-  archivePath,
+  openingDataPath,
   searchDataPath,
   textDataPath,
   textPath,
@@ -33,7 +33,7 @@ export default {
       const searchIndex = buildSearchIndex(texts);
       return [
         "/",
-        archivePath,
+        ...texts.map((text) => openingDataPath(text.slug)),
         ...texts.flatMap((text) =>
           paginate(text).flatMap((_, index) => [
             textPath(text.slug, index + 1),

@@ -8,7 +8,6 @@ import {
   type LoaderFunctionArgs,
 } from "react-router";
 import PageMeta from "../../PageMeta";
-import { archivePath } from "../../paths";
 import StatusPage from "../../StatusPage";
 import { loadCollection } from "./collection.server";
 import { readingMinutes, textEntry } from "./literaryText";
@@ -75,8 +74,8 @@ export function ErrorBoundary() {
     <StatusPage
       title={t("text.notFound")}
       description={t("text.notFoundDescription")}
-      linkTo={archivePath}
-      linkLabel={t("text.toArchive")}
+      linkTo="/"
+      linkLabel={t("text.toCollection")}
     />
   );
 }

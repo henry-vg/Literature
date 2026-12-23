@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 test("turns the pages of a long text with the keyboard", async ({ page }) => {
   await page.goto("/textos/malesuada-cursus/2");
-  await expect(page).toHaveTitle("Henry Galletto | Literatura");
+  await expect(page).toHaveTitle("Malesuada cursus | Henry Galletto");
   await expect(page.getByText("Página 2 de 3")).toBeVisible();
   await expect(
     page.getByRole("heading", { level: 2, name: "II. Tellus" }),
@@ -47,6 +47,7 @@ test("explains that a missing text does not exist", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: "Texto não encontrado" }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Procurar no arquivo" }).click();
-  await expect(page).toHaveURL(/\/arquivo$/);
+  await page.getByRole("link", { name: "Procurar nos textos" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveTitle("Henry Galletto | Literatura");
 });

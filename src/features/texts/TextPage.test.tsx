@@ -18,7 +18,7 @@ describe("TextPage", () => {
     expect(
       screen.queryByRole("navigation", { name: "Páginas do texto" }),
     ).toBeNull();
-    expect(document.title).toBe("Henry Galletto | Literatura");
+    expect(document.title).toBe("Aenean sidera | Henry Galletto");
     expect(
       document
         .querySelector('meta[property="og:title"]')
@@ -67,6 +67,7 @@ describe("TextPage", () => {
 
     expect(await screen.findByText("Página 2 de 3")).toBeTruthy();
     expect(router.state.location.pathname).toBe("/textos/malesuada-cursus/2");
+    expect(document.title).toBe("Malesuada cursus | Henry Galletto");
     expect(
       screen.getByRole("heading", { level: 2, name: "II. Tellus" }),
     ).toBeTruthy();
@@ -101,8 +102,8 @@ describe("TextPage", () => {
     ).toBeTruthy();
     expect(
       screen
-        .getByRole("link", { name: "Procurar no arquivo" })
+        .getByRole("link", { name: "Procurar nos textos" })
         .getAttribute("href"),
-    ).toBe("/arquivo");
+    ).toBe("/");
   });
 });

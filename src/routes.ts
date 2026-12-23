@@ -1,16 +1,16 @@
 import { index, route, type RouteConfig } from "@react-router/dev/routes";
 import {
-  archivePath,
+  openingDataRoutePath,
   searchDataRoutePath,
   textDataRoutePath,
   textRoutePath,
 } from "./paths";
 
 export default [
-  index("features/reading/ReadingPage.tsx"),
-  route(archivePath, "features/archive/ArchivePage.tsx"),
+  index("features/collection/CollectionPage.tsx"),
   route(textRoutePath, "features/texts/TextPage.tsx"),
   route(textDataRoutePath, "features/texts/textPageFile.ts"),
-  route(searchDataRoutePath, "features/archive/searchShardFile.ts"),
+  route(openingDataRoutePath, "features/collection/openingFile.ts"),
+  route(searchDataRoutePath, "features/collection/searchShardFile.ts"),
   route("*", "NotFoundPage.tsx"),
 ] satisfies RouteConfig;

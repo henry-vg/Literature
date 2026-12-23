@@ -6,6 +6,7 @@
   --ink: var(--mui-palette-text-primary);
   --muted: var(--mui-palette-text-secondary);
   --rule: var(--mui-palette-divider);
+  --page-width: var(--mui-layout-pageWidth);
   --text-size: var(--mui-layout-textSize);
   --measure: calc(var(--mui-layout-textSizesPerLine) * var(--text-size));
   --margin-column: var(--mui-layout-marginColumn);
@@ -46,41 +47,42 @@ body {
   user-select: none;
 }
 
-:where(.text-body, .entry-title, .reading-title, .archive-entry-title) {
+:where(
+  .text-body,
+  .entry-title,
+  .entry-passage,
+  .reading-title,
+  .index-entry-title
+) {
   user-select: text;
 }
 
 .site {
-  display: grid;
-  grid-template-columns: clamp(16rem, 22vw, 23rem) minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
+  padding-inline: clamp(1.25rem, 5vw, 3rem);
+}
+
+.masthead,
+.site-content {
+  width: 100%;
+  max-width: var(--page-width);
+  margin-inline: auto;
 }
 
 .masthead {
-  position: sticky;
-  top: 0;
   display: flex;
-  flex-direction: column;
-  height: 100vh;
-  height: 100dvh;
-  padding: 4.5rem 0.75rem 2.75rem clamp(2rem, 4vw, 4rem);
-  overflow-y: auto;
-}
-
-.masthead::after {
-  content: "";
-  position: absolute;
-  top: 2rem;
-  right: 0;
-  bottom: 2rem;
-  width: 1px;
-  background: var(--rule);
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1.5rem 1.25rem;
+  border-bottom: 1px solid var(--rule);
 }
 
 .wordmark {
   display: flex;
   align-items: flex-start;
-  align-self: flex-start;
   gap: 0.5rem;
   color: inherit;
   text-decoration: none;
@@ -95,8 +97,8 @@ body {
 }
 
 .wordmark > .brand-mark {
-  height: clamp(3.5rem, 4.9vw, 4.375rem);
-  margin-top: 0.2rem;
+  height: 3.375rem;
+  margin-top: 0.125rem;
 }
 
 .wordmark-type {
@@ -105,7 +107,7 @@ body {
 }
 
 .wordmark-name {
-  font: 470 clamp(1.25rem, 0.28rem + 1.33vw, 1.5rem) / 1.2 var(--font-ui);
+  font: 470 1.375rem/1.2 var(--font-ui);
   letter-spacing: 0.04em;
   white-space: nowrap;
 }
@@ -118,47 +120,19 @@ body {
 }
 
 .wordmark-tagline {
-  margin-top: 0.3rem;
+  margin-top: 0.2rem;
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   letter-spacing: 0.38em;
-}
-
-.site-nav {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.5rem;
-  margin-top: 4rem;
-}
-
-.site-nav a {
-  padding-block: 0.4rem;
-  color: inherit;
-  font: 400 1.25rem/1.3 var(--font-display);
-  text-decoration: none;
-  text-decoration-thickness: 2px;
-  text-decoration-skip-ink: none;
-  text-underline-offset: 0.45em;
-}
-
-.site-nav a:hover {
-  text-decoration-line: underline;
-  text-decoration-color: var(--rule);
-}
-
-.site-nav a.active {
-  text-decoration-line: underline;
-  text-decoration-color: var(--accent);
 }
 
 .appearance-toggle {
   display: inline-flex;
   align-items: center;
-  align-self: flex-start;
+  justify-content: center;
   gap: 0.75rem;
+  min-width: 44px;
   min-height: 44px;
-  margin-top: auto;
   padding: 0;
   border: 0;
   background: none;
@@ -173,13 +147,10 @@ body {
 }
 
 .site-content {
+  flex: 1;
   min-width: 0;
-  padding: 4.5rem clamp(2rem, 5vw, 5.5rem) 6rem;
+  padding-block: 2.25rem 6rem;
   container-type: inline-size;
-}
-
-.site-content > * {
-  max-width: 68rem;
 }
 
 .page-title {
@@ -279,36 +250,35 @@ body {
 }
 
 @media (max-width: 959.98px) {
-  .site {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
+  .back-to-top {
+    right: 1rem;
+    bottom: 1rem;
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+  }
+
+  .back-to-top-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 599.98px) {
+  :root {
+    --text-size: var(--mui-layout-smallScreenTextSize);
   }
 
   .masthead {
-    position: static;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "brand toggle"
-      "nav nav";
-    align-items: center;
-    row-gap: 0.5rem;
-    height: auto;
-    padding: 1.25rem 1.25rem 0;
-    border-bottom: 1px solid var(--rule);
-    overflow: visible;
-  }
-
-  .masthead::after {
-    content: none;
-  }
-
-  .wordmark {
-    grid-area: brand;
+    padding-block: 1.125rem 1rem;
   }
 
   .wordmark > .brand-mark {
-    height: 3.125rem;
+    height: 3rem;
   }
 
   .wordmark-name {
@@ -320,52 +290,18 @@ body {
     font-size: 0.75rem;
   }
 
-  .site-nav {
-    grid-area: nav;
-    flex-direction: row;
-    gap: 1.75rem;
-    margin: 0;
+  .site-content {
+    padding-block: 1.5rem 4rem;
   }
+}
 
-  .site-nav a {
-    padding-block: 0.5rem 0.875rem;
-    font-size: 1.125rem;
-    text-underline-offset: 0.4em;
-  }
-
-  .appearance-toggle {
-    grid-area: toggle;
-    justify-content: center;
-    align-self: start;
-    min-width: 44px;
-    margin: 0;
-  }
-
-  .back-to-top {
-    right: 1rem;
-    bottom: 1rem;
-    justify-content: center;
-    width: 44px;
-    padding: 0;
-  }
-
-  .appearance-label,
-  .back-to-top-label {
+@media (max-width: 379.98px) {
+  .appearance-label {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
-  }
-
-  .site-content {
-    padding: 2.5rem 1.25rem 4rem;
-  }
-}
-
-@media (max-width: 599.98px) {
-  :root {
-    --text-size: var(--mui-layout-smallScreenTextSize);
   }
 }

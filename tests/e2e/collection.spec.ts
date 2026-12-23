@@ -1,0 +1,357 @@
+import { AxeBuilder } from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+function feedTitles(page: Page) {
+  return page.getByRole("article").getByRole("heading", { level: 2 });
+}
+
+function indexTitles(page: Page) {
+  return page.getByRole("list").getByRole("heading", { level: 2 });
+}
+
+function views(page: Page) {
+  return page.getByRole("navigation", { name: "Visualização" });
+}
+
+test("reads the feed and loads the remaining texts while scrolling", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  await expect(page).toHaveTitle("Henry Galletto | Literatura");
+  await expect(
+    views(page).getByRole("link", { name: "Leitura" }),
+  ).toHaveAttribute("aria-current", "page");
+  await expect(feedTitles(page).first()).toHaveText("Aenean sidera");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+  const titles = feedTitles(page);
+  for (const count of [10, 15, 20, 25, 30]) {
+    await page.evaluate(() =>
+      window.scrollTo(0, document.documentElement.scrollHeight),
+    );
+    await expect.poll(() => titles.count()).toBeGreaterThanOrEqual(count);
+  }
+  await expect(
+    page.getByRole("button", { name: "Mostrar mais textos" }),
+  ).toHaveCount(0);
+});
+
+test("returns to the same place after continuing a long text", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const article = page.getByRole("article", { name: "Malesuada cursus" });
+
+  await article.getByRole("link", { name: "Continuar a leitura" }).click();
+  await expect(page).toHaveURL(/\/textos\/malesuada-cursus$/);
+  await expect(page.getByRole("main")).toBeFocused();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Malesuada cursus",
+  );
+
+  await page.goBack();
+  await expect(
+    article.getByRole("link", { name: "Continuar a leitura" }),
+  ).toBeInViewport();
+});
+
+test("switches views keeping the search and filters after reloading", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await views(page).getByRole("link", { name: "Índice" }).click();
+  await expect(page).toHaveURL(/\/\?vista=indice$/);
+  await expect(page.getByRole("status")).toHaveText("30 textos");
+
+  await page
+    .getByRole("searchbox", { name: "Buscar nos textos" })
+    .fill("caelestia");
+  await expect(page.getByRole("status")).toHaveText("1 texto");
+  await expect(page.locator("mark")).toHaveText(["caelestia"]);
+
+  await views(page).getByRole("link", { name: "Leitura" }).click();
+  await expect(page).toHaveURL(/\/\?busca=caelestia$/);
+  await expect(page.getByRole("status")).toHaveText("1 texto");
+  await expect(feedTitles(page)).toHaveText(["Cras caelestia"]);
+  await expect(page.getByRole("searchbox")).toHaveValue("caelestia");
+
+  await views(page).getByRole("link", { name: "Índice" }).click();
+  await page.getByRole("searchbox").fill("");
+  await page.getByRole("combobox", { name: "Ano de publicação" }).click();
+  await expect(page.getByRole("listbox")).toBeVisible();
+  const openMenuAudit = await new AxeBuilder({ page })
+    .disableRules(["region"])
+    .analyze();
+  expect(openMenuAudit.violations).toEqual([]);
+  await page.getByRole("option", { name: "2024" }).click();
+  await expect(
+    page.getByRole("combobox", { name: "Ano de publicação" }),
+  ).toBeFocused();
+  await expect(page.getByRole("status")).toHaveText("2 textos");
+
+  await page.getByRole("checkbox", { name: "Conteúdo" }).focus();
+  await page.keyboard.press("Space");
+  await expect(
+    page.getByRole("checkbox", { name: "Conteúdo" }),
+  ).not.toBeChecked();
+  await expect(page).toHaveURL(/\/\?vista=indice&ano=2024&em=titulo$/);
+
+  await page.reload();
+  await expect(page.getByRole("checkbox", { name: "Título" })).toBeChecked();
+  await expect(
+    page.getByRole("checkbox", { name: "Conteúdo" }),
+  ).not.toBeChecked();
+  await expect(
+    page.getByRole("combobox", { name: "Ano de publicação" }),
+  ).toHaveText("2024");
+  await expect(indexTitles(page)).toHaveText(["Brevitas", "Duis elementum"]);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
+test("opens a text from the index and returns to the same search", async ({
+  page,
+}) => {
+  await page.goto("/?vista=indice&busca=ignibus");
+
+  await page.getByRole("link", { name: "Malesuada cursus" }).click();
+  await expect(page).toHaveURL(/\/textos\/malesuada-cursus$/);
+  await expect(page).toHaveTitle("Malesuada cursus | Henry Galletto");
+
+  await page.goBack();
+  await expect(page.getByRole("searchbox")).toHaveValue("ignibus");
+  await expect(indexTitles(page)).toHaveText(["Malesuada cursus"]);
+  await expect(page.locator("mark").first()).toHaveText("ignibus");
+});
+
+test("keeps the loading bar at the top while scrolling during a search", async ({
+  page,
+}) => {
+  let release = () => {};
+  const delayed = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/dados/busca/**", async (route) => {
+    await delayed;
+    await route.continue();
+  });
+  await page.goto("/?vista=indice");
+  const loadingBar = page.getByRole("progressbar", { name: "Carregando" });
+  await expect(page.getByRole("status")).toHaveText("30 textos");
+
+  await page
+    .getByRole("searchbox", { name: "Buscar nos textos" })
+    .fill("zelus");
+
+  await expect(loadingBar).toBeVisible();
+  await expect(page.getByRole("status")).toHaveText("30 textos");
+
+  await page.evaluate(() => window.scrollTo(0, 700));
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY))
+    .toBeGreaterThan(0);
+  await expect(loadingBar).toBeInViewport();
+  expect((await loadingBar.boundingBox())?.y).toBe(0);
+
+  release();
+
+  await expect(page.getByRole("status")).toHaveText("1 texto");
+  await expect(loadingBar).toHaveCount(0);
+});
+
+test("filters the feed by type and keeps its order and URL", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const type = page.getByRole("combobox", { name: "Tipo de texto" });
+  await expect(type).toHaveText("Qualquer tipo");
+
+  await type.focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("option")).toHaveText([
+    "Qualquer tipo",
+    "Prosa",
+    "Poema",
+  ]);
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\?tipo=poema$/);
+  await expect(type).toBeFocused();
+  await expect(page.getByRole("status")).toHaveText("13 textos");
+  await expect(feedTitles(page).first()).toHaveText("Cras caelestia");
+  await expect(
+    page.getByRole("article").getByText("Prosa", { exact: true }),
+  ).toHaveCount(0);
+
+  await page.getByRole("combobox", { name: "Ordenação" }).click();
+  await page.getByRole("option", { name: "Título de A a Z" }).click();
+  await expect(page).toHaveURL(/\?tipo=poema&ordem=a-z$/);
+  await expect(feedTitles(page).first()).toHaveText("Aptent per conubia");
+
+  await page.reload();
+  await expect(type).toHaveText("Poema");
+  await expect(feedTitles(page).first()).toHaveText("Aptent per conubia");
+
+  await page.getByRole("link", { name: "Aptent per conubia" }).click();
+  await expect(page).toHaveURL(/\/textos\/aptent-per-conubia$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\?tipo=poema&ordem=a-z$/);
+  await expect(type).toHaveText("Poema");
+  await expect(feedTitles(page).first()).toHaveText("Aptent per conubia");
+
+  await type.click();
+  await page.getByRole("option", { name: "Qualquer tipo" }).click();
+  await expect(page).toHaveURL(/\?ordem=a-z$/);
+  await expect(feedTitles(page).first()).toHaveText("Aenean sidera");
+});
+
+test("keeps a random order after reloading, refining, switching views and returning", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("combobox", { name: "Ordenação" }).click();
+  await page.getByRole("option", { name: "Ao acaso" }).click();
+  await expect(page).toHaveURL(/\?ordem=acaso$/);
+  await expect(
+    page.getByRole("button", { name: "Sortear de novo" }),
+  ).toBeVisible();
+  const order = await feedTitles(page).allTextContents();
+
+  await page.reload();
+  await expect(feedTitles(page)).toHaveText(order);
+
+  const type = page.getByRole("combobox", { name: "Tipo de texto" });
+  await type.click();
+  await page.getByRole("option", { name: "Prosa" }).click();
+  await expect(page).toHaveURL(/\?ordem=acaso&tipo=prosa$/);
+  await type.click();
+  await page.getByRole("option", { name: "Qualquer tipo" }).click();
+  await expect(page).toHaveURL(/\?ordem=acaso$/);
+  await expect(feedTitles(page)).toHaveText(order);
+
+  await views(page).getByRole("link", { name: "Índice" }).click();
+  await expect(indexTitles(page).first()).toHaveText(order[0]);
+  expect((await indexTitles(page).allTextContents()).slice(0, 5)).toEqual(
+    order,
+  );
+
+  await page.getByRole("link", { name: order[1] }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(order[1]);
+  await page.goBack();
+  await expect(page).toHaveURL(/\?ordem=acaso&vista=indice$/);
+  expect((await indexTitles(page).allTextContents()).slice(0, 5)).toEqual(
+    order,
+  );
+
+  await page.getByRole("button", { name: "Sortear de novo" }).click();
+  await expect
+    .poll(async () => (await indexTitles(page).allTextContents()).slice(0, 5))
+    .not.toEqual(order);
+});
+
+test("hydrates any view of the collection without errors", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+
+  await page.goto("/?vista=indice&ordem=acaso&busca=lorem");
+  await expect(
+    views(page).getByRole("link", { name: "Índice" }),
+  ).toHaveAttribute("aria-current", "page");
+  await expect(indexTitles(page).first()).toBeVisible();
+
+  await page.goto("/?tipo=poema");
+  await expect(feedTitles(page).first()).toHaveText("Cras caelestia");
+  expect(errors).toEqual([]);
+});
+
+test("removes the former archive address", async ({ page }) => {
+  await page.goto("/arquivo");
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Página não encontrada" }),
+  ).toBeVisible();
+  await expect(page).toHaveTitle("Página não encontrada | Henry Galletto");
+});
+
+test.describe("before hydration", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("serves the opening of the reading view and its controls", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    await expect(page).toHaveTitle("Henry Galletto | Literatura");
+    await expect(feedTitles(page)).toHaveText([
+      "Aenean sidera",
+      "Cras caelestia",
+      "Malesuada cursus",
+      "Lectus integer",
+      "Brevitas",
+    ]);
+    await expect(
+      page
+        .getByRole("article", { name: "Malesuada cursus" })
+        .getByRole("link", { name: "Continuar a leitura" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("searchbox", { name: "Buscar nos textos" }),
+    ).toBeVisible();
+    await expect(
+      views(page).getByRole("link", { name: "Índice" }),
+    ).toHaveAttribute("href", "/?vista=indice");
+  });
+});
+
+test.describe("mobile", () => {
+  test.use({
+    viewport: { width: 320, height: 740 },
+    isMobile: true,
+    hasTouch: true,
+  });
+
+  test("keeps the controls compact and the text within the screen", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const brand = page.getByRole("link", { name: "Henry Galletto Literatura" });
+    await expect(brand.locator(".brand-mark")).toBeInViewport();
+    await expect(
+      views(page).getByRole("link", { name: "Leitura" }),
+    ).toBeInViewport();
+    await expect(
+      views(page).getByRole("link", { name: "Índice" }),
+    ).toBeInViewport();
+    await expect(
+      page.getByRole("combobox", { name: "Ordenação" }),
+    ).toBeInViewport();
+    const toggle = page.getByRole("button", { name: /Modo (claro|escuro)/ });
+    expect((await toggle.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+
+    const filters = page.getByRole("button", { name: "Filtros" });
+    const type = page.getByRole("combobox", { name: "Tipo de texto" });
+    await expect(filters).toHaveAttribute("aria-expanded", "false");
+    await expect(type).toBeHidden();
+    await filters.click();
+    await expect(filters).toHaveAttribute("aria-expanded", "true");
+    await expect(type).toBeVisible();
+    await expect(page.getByRole("checkbox", { name: "Título" })).toBeVisible();
+
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(320);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+    await page.evaluate(() => window.scrollTo(0, 800));
+    const backToTop = page.getByRole("button", { name: "Voltar ao topo" });
+    await expect(backToTop).toBeInViewport();
+    expect(await backToTop.boundingBox()).toMatchObject({
+      width: 44,
+      height: 44,
+    });
+  });
+});

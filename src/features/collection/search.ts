@@ -46,6 +46,10 @@ export function filterTexts<T extends TextEntry>(
   );
 }
 
+export function containsTerms(value: string, terms: string[]) {
+  return matchRanges(value, terms).length > 0;
+}
+
 export function highlight(value: string, terms: string[]): Segment[] {
   const ranges = matchRanges(value, terms);
   const segments: Segment[] = [];

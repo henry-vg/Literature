@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseText } from "./collection.server";
+import { parseText } from "../texts/collection.server";
 import {
   orderFromParam,
   orderToParam,
@@ -67,11 +67,8 @@ describe("order search parameter", () => {
     expect(orderFromParam(orderToParam(order))).toBe(order);
   });
 
-  it("falls back to the newest texts for unknown or unavailable values", () => {
+  it("falls back to the newest texts for unknown values", () => {
     expect(orderFromParam(null)).toBe("newest");
     expect(orderFromParam("qualquer")).toBe("newest");
-    expect(orderFromParam(orderToParam("random"), ["newest", "oldest"])).toBe(
-      "newest",
-    );
   });
 });

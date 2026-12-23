@@ -46,6 +46,19 @@ describe("useEntryState", () => {
     expect(screen.getByRole("button").textContent).toBe("2");
   });
 
+  it("keeps the value when the entry is replaced on its behalf", async () => {
+    const router = renderCounter();
+    fireEvent.click(screen.getByRole("button", { name: "none" }));
+    const entry = router.state.location.key;
+
+    await act(() =>
+      router.navigate("/?a=1", { replace: true, state: { entry } }),
+    );
+
+    expect(router.state.location.key).not.toBe(entry);
+    expect(screen.getByRole("button").textContent).toBe("1");
+  });
+
   it("keeps showing the previous value while the new one is not ready", async () => {
     let release = () => {};
     ready = new Promise((resolve) => {

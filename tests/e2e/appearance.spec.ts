@@ -26,7 +26,7 @@ test("follows the system until the reader chooses an appearance", async ({
   await page.reload();
   await expect(root).toHaveCSS("color-scheme", "dark");
   await expect(favicon).toHaveAttribute("href", "/favicon-dark.svg");
-  await page.goto("/arquivo");
+  await page.goto("/?vista=indice");
   await expect(root).toHaveCSS("color-scheme", "dark");
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 

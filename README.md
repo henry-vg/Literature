@@ -1,6 +1,6 @@
 # Henry Galletto — literatura
 
-Site dos textos literários de Henry Galletto, pensado como uma publicação independente que combina tipografia, espaço em branco e uma assinatura gráfica. A **Leitura** apresenta os textos completos, um após o outro. O **Arquivo** é um índice compacto com busca, filtros por tipo e ano e ordenação. Cada texto tem uma página própria, paginada quando é longo.
+Site dos textos literários de Henry Galletto, pensado como uma publicação independente que combina tipografia, espaço em branco e uma assinatura gráfica. A página inicial reúne o acervo em duas visualizações: a **Leitura** apresenta os textos um após o outro, inteiros ou em sua abertura, e o **Índice** os lista de forma compacta. As duas compartilham a busca, os filtros por tipo e ano e a ordenação. Cada texto tem uma página própria, paginada quando é longo.
 
 É uma aplicação React convencional, derivada do template Frontend-Engine. Instalação, desenvolvimento, testes e build funcionam sem agentes de IA. As instruções para agentes ficam em [AGENTS.md](AGENTS.md), lido pelo Codex e, via [CLAUDE.md](CLAUDE.md), pelo Claude Code. As decisões técnicas estão na [arquitetura](ARCHITECTURE.md).
 
@@ -74,20 +74,21 @@ O corpo é uma lista de blocos. Um texto entre aspas é um parágrafo, e uma lis
 
 A linha `$schema` aponta para [`content/text.schema.json`](content/text.schema.json) e ativa o preenchimento e a validação no editor. O build valida os textos com o mesmo schema, e `npm test` valida todo o acervo. Um arquivo inválido ou um slug repetido interrompem o build e o servidor de desenvolvimento com uma mensagem que indica o arquivo e o campo, como `Invalid text "tarde.json": /type must be equal to one of the allowed values: prose, poem`.
 
-Para criar um tipo, acrescente seu identificador ao `enum` de `type` no schema e o nome exibido em `textType` de [`src/locales/pt-BR.json`](src/locales/pt-BR.json). O filtro do Arquivo passa a oferecê-lo, com o endereço derivado do nome, como `?tipo=poema`. `npm test` falha se faltar o nome de algum tipo.
+Para criar um tipo, acrescente seu identificador ao `enum` de `type` no schema e o nome exibido em `textType` de [`src/locales/pt-BR.json`](src/locales/pt-BR.json). O filtro de tipo passa a oferecê-lo, com o endereço derivado do nome, como `?tipo=poema`. `npm test` falha se faltar o nome de algum tipo.
 
-Um texto com mais de 4.000 palavras é dividido em páginas de cerca de 2.500 palavras. Quando possível, um capítulo começa em página nova. Na Leitura, esse texto aparece até o primeiro trecho de cerca de 250 palavras, seguido de **Continuar a leitura**.
+Um texto com mais de 4.000 palavras é dividido em páginas de cerca de 2.500 palavras. Quando possível, um capítulo começa em página nova.
+
+Na Leitura, um texto curto aparece inteiro. Os demais mostram a abertura, de cerca de 1.000 caracteres de prosa ou 16 versos, encerrada no fim de um parágrafo, de uma estrofe ou de uma frase, seguida de **Continuar a leitura** e do tempo de leitura. A abertura não depende da paginação.
 
 ## Páginas e endereços
 
-| Endereço                  | Página                                                                                                                         |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `/`                       | Leitura. `tipo=prosa` ou `tipo=poema`. `ordem=` aceita `recentes`, `antigos`, `a-z`, `z-a`, `curtos`, `longos` e `acaso`.      |
-| `/arquivo`                | Arquivo. `?busca=` com o termo, `em=titulo` ou `em=conteudo`, `tipo=prosa` ou `tipo=poema`, `ano=` e `ordem=`, exceto `acaso`. |
-| `/textos/<nome>`          | Texto completo ou sua primeira página.                                                                                         |
-| `/textos/<nome>/<página>` | Páginas seguintes de um texto longo, a partir da 2.                                                                            |
+| Endereço                  | Página                                                                                                                                                                                                                                  |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                       | Acervo na Leitura ou, com `vista=indice`, no Índice. `busca=` com o termo, `em=titulo` ou `em=conteudo`, `tipo=prosa` ou `tipo=poema`, `ano=` e `ordem=`, que aceita `recentes`, `antigos`, `a-z`, `z-a`, `curtos`, `longos` e `acaso`. |
+| `/textos/<nome>`          | Texto completo ou sua primeira página.                                                                                                                                                                                                  |
+| `/textos/<nome>/<página>` | Páginas seguintes de um texto longo, a partir da 2.                                                                                                                                                                                     |
 
-A busca encontra as palavras que começam pelos termos digitados, sem diferenciar acentos e maiúsculas. Todos os termos precisam aparecer, e os de uma só letra são ignorados.
+A busca encontra as palavras que começam pelos termos digitados, sem diferenciar acentos e maiúsculas. Todos os termos precisam aparecer, e os de uma só letra são ignorados. Trocar de visualização mantém a busca, os filtros e a ordem, inclusive a ordem aleatória, que só muda em **Sortear de novo**.
 
 ## Publicação
 
@@ -103,7 +104,7 @@ Abra <http://localhost:4173>.
 
 O site é publicado no GitHub Pages, em [henrygalletto.com.br](https://henrygalletto.com.br). A cada push na `main`, o workflow `.github/workflows/ci.yml` roda as verificações e, se todas passarem, gera o build e o publica. Para publicar um texto novo, adicione o arquivo em `content/texts/` e envie-o à `main`. Se algum texto for inválido, o build falha e o site no ar continua como estava. O domínio é configurado em Settings → Pages do repositório e no DNS do Registro.br.
 
-Em outra hospedagem, sirva `build/client/` como site estático. O servidor deve resolver um endereço como `/arquivo` para `arquivo/index.html`, com ou sem barra no final, e responder com `404.html` aos endereços que não existem. Netlify, Cloudflare Pages e GitHub Pages fazem isso sem configuração. Verifique a abertura direta e a recarga de um endereço como `/textos/<nome>/2`.
+Em outra hospedagem, sirva `build/client/` como site estático. O servidor deve resolver um endereço como `/textos/<nome>` para `textos/<nome>/index.html`, com ou sem barra no final, e responder com `404.html` aos endereços que não existem. Netlify, Cloudflare Pages e GitHub Pages fazem isso sem configuração. Verifique a abertura direta e a recarga de um endereço como `/textos/<nome>/2`.
 
 ## Testes de navegador e revisão visual
 

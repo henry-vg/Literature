@@ -3,32 +3,25 @@ import { describe, expect, it } from "vitest";
 import { renderRoute } from "./renderRoute";
 
 describe("SiteFrame", () => {
-  it("marks the current page in the navigation", async () => {
-    renderRoute("/arquivo");
-    const navigation = await screen.findByRole("navigation", {
-      name: "Principal",
-    });
+  it("shows the identity linking to the collection", async () => {
+    renderRoute("/textos/brevitas");
+    const header = await screen.findByRole("banner");
 
     expect(
-      within(navigation)
-        .getByRole("link", { name: "Arquivo" })
-        .getAttribute("aria-current"),
-    ).toBe("page");
-    expect(
-      within(navigation)
-        .getByRole("link", { name: "Leitura" })
-        .getAttribute("aria-current"),
-    ).toBeNull();
+      within(header)
+        .getByRole("link", { name: /^Henry Galletto/ })
+        .getAttribute("href"),
+    ).toBe("/");
   });
 
   it("moves focus to the content after changing pages", async () => {
     renderRoute("/");
     await screen.findByRole("heading", { level: 1, name: "Textos" });
 
-    fireEvent.click(screen.getByRole("link", { name: "Arquivo" }));
+    fireEvent.click(screen.getByRole("link", { name: "Brevitas" }));
 
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Arquivo" }),
+      await screen.findByRole("heading", { level: 1, name: "Brevitas" }),
     ).toBeTruthy();
     expect(document.activeElement).toBe(screen.getByRole("main"));
   });

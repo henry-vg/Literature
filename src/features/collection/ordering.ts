@@ -1,4 +1,4 @@
-import type { TextEntry } from "./literaryText";
+import type { TextEntry } from "../texts/literaryText";
 
 export const textOrders = [
   "newest",
@@ -23,12 +23,9 @@ const orderParamValues: Record<TextOrder, string> = {
   random: "acaso",
 };
 
-export function orderFromParam(
-  value: string | null,
-  available: readonly TextOrder[] = textOrders,
-): TextOrder {
+export function orderFromParam(value: string | null): TextOrder {
   return (
-    available.find((order) => orderParamValues[order] === value) ?? "newest"
+    textOrders.find((order) => orderParamValues[order] === value) ?? "newest"
   );
 }
 

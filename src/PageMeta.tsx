@@ -15,7 +15,9 @@ export default function PageMeta({
   return (
     <>
       <title>
-        {t("site.documentTitle", { site, tagline: t("site.tagline") })}
+        {title === undefined
+          ? t("site.documentTitle", { site, tagline: t("site.tagline") })
+          : t("site.pageTitle", { page: title, site })}
       </title>
       <meta name="description" content={description} />
       <meta property="og:site_name" content={site} />

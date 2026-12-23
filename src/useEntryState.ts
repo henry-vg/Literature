@@ -10,10 +10,17 @@ function subscribe(listener: () => void) {
   };
 }
 
+export type EntryLocationState = { entry: string };
+
+export function useEntryKey() {
+  const { key, state } = useLocation();
+  return (state as EntryLocationState | null)?.entry ?? key;
+}
+
 export function useEntryState<T>(
   scope: string,
 ): [T | undefined, (value: T) => void, boolean] {
-  const storageKey = `${scope}:${useLocation().key}`;
+  const storageKey = `${scope}:${useEntryKey()}`;
   const current = useSyncExternalStore(
     subscribe,
     () => sessionStorage.getItem(storageKey),

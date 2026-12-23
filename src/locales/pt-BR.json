@@ -3,12 +3,10 @@
     "title": "Henry Galletto",
     "tagline": "Literatura",
     "description": "Prosa e poesia de Henry Galletto.",
-    "documentTitle": "{{site}} | {{tagline}}"
+    "documentTitle": "{{site}} | {{tagline}}",
+    "pageTitle": "{{page}} | {{site}}"
   },
   "navigation": {
-    "label": "Principal",
-    "reading": "Leitura",
-    "archive": "Arquivo",
     "backToTop": "Voltar ao topo"
   },
   "loading": "Carregando",
@@ -25,7 +23,7 @@
     "any": "Qualquer tipo"
   },
   "order": {
-    "label": "Ordenar por:",
+    "label": "Ordenação",
     "newest": "Mais recentes",
     "oldest": "Mais antigos",
     "titleAsc": "Título de A a Z",
@@ -35,18 +33,18 @@
     "random": "Ao acaso",
     "reshuffle": "Sortear de novo"
   },
-  "reading": {
+  "collection": {
     "title": "Textos",
-    "empty": "Ainda não há textos publicados.",
-    "emptyType": "Nenhum texto deste tipo.",
-    "continue": "Continuar a leitura",
-    "loadMore": "Mostrar mais textos"
-  },
-  "archive": {
-    "title": "Arquivo",
-    "description": "Índice dos textos de Henry Galletto, com busca por título e conteúdo e filtros por tipo e ano.",
     "search": "Buscar nos textos",
     "searchPlaceholder": "Buscar nos textos…",
+    "view": {
+      "label": "Visualização",
+      "reading": "Leitura",
+      "index": "Índice"
+    },
+    "filters_zero": "Filtros",
+    "filters_one": "Filtros ({{count, number}})",
+    "filters_other": "Filtros ({{count, number}})",
     "field": {
       "legend": "Buscar em",
       "title": "Título",
@@ -56,11 +54,12 @@
       "label": "Ano de publicação",
       "any": "Qualquer ano"
     },
-    "orderLabel": "Ordenação",
     "count_one": "{{count, number}} texto",
     "count_other": "{{count, number}} textos",
-    "empty": "Nenhum texto encontrado.",
+    "empty": "Ainda não há textos publicados.",
+    "noResults": "Nenhum texto encontrado.",
     "clear": "Limpar a busca",
+    "continue": "Continuar a leitura",
     "loadMore": "Mostrar mais textos"
   },
   "text": {
@@ -73,7 +72,7 @@
     "next": "Próxima",
     "notFound": "Texto não encontrado",
     "notFoundDescription": "Não há um texto neste endereço. Ele pode ter mudado de lugar.",
-    "toArchive": "Procurar no arquivo"
+    "toCollection": "Procurar nos textos"
   },
   "notFound": {
     "title": "Página não encontrada",

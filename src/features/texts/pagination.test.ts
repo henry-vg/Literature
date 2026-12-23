@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest";
 import { parseText } from "./collection.server";
 import { blockText, countWords } from "./literaryText";
 import {
-  excerpt,
-  excerptWords,
   fullText,
   isLongText,
   longTextWords,
@@ -100,25 +98,5 @@ describe("paginate", () => {
       [{ title: "II", continued: true }],
     ]);
     expect(pages.map(pageWords)).toEqual([2500, 2500]);
-  });
-});
-
-describe("excerpt", () => {
-  it("shows whole blocks from the beginning until the excerpt length", () => {
-    const text = chapters(
-      { title: "I", content: paragraphs(2, 100, "a") },
-      { title: "II", content: paragraphs(5, 100, "b") },
-    );
-    const sections = excerpt(fullText(text));
-
-    expect(sections.map((section) => section.title)).toEqual(["I", "II"]);
-    expect(pageWords(sections)).toBe(300);
-    expect(pageWords(sections)).toBeGreaterThanOrEqual(excerptWords);
-  });
-
-  it("shows at least the first block", () => {
-    const text = prose(paragraphs(2, 1000));
-
-    expect(pageWords(excerpt(fullText(text)))).toBe(1000);
   });
 });

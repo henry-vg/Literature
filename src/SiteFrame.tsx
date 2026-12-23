@@ -1,10 +1,9 @@
 import { Fragment, useLayoutEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, NavLink, useLocation } from "react-router";
+import { Link, useLocation } from "react-router";
 import AppearanceToggle from "./AppearanceToggle";
 import BackToTop from "./BackToTop";
 import { LoadingBarProvider } from "./LoadingBar";
-import { archivePath } from "./paths";
 
 export default function SiteFrame({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
@@ -30,12 +29,6 @@ export default function SiteFrame({ children }: { children: ReactNode }) {
               <span className="wordmark-tagline">{t("site.tagline")}</span>
             </span>
           </Link>
-          <nav className="site-nav" aria-label={t("navigation.label")}>
-            <NavLink to="/" end>
-              {t("navigation.reading")}
-            </NavLink>
-            <NavLink to={archivePath}>{t("navigation.archive")}</NavLink>
-          </nav>
           <AppearanceToggle />
         </header>
         <main id="content" className="site-content" tabIndex={-1}>

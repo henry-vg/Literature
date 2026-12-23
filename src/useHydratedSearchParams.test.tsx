@@ -68,6 +68,17 @@ describe("useHydratedSearchParams", () => {
     expect(screen.getByText("c=3&a=1")).toBeTruthy();
   });
 
+  it("keeps representing the same history entry across updates", async () => {
+    const router = renderProbe("/");
+    const entry = router.state.location.key;
+
+    await click("Update");
+    await click("Wait");
+
+    expect(router.state.location.key).not.toBe(entry);
+    expect(router.state.location.state).toEqual({ entry });
+  });
+
   it("reports the change as pending until the page is ready", async () => {
     let release = () => {};
     ready = new Promise((resolve) => {

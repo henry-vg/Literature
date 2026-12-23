@@ -8,7 +8,6 @@ import {
 
 export const longTextWords = 4000;
 export const pageTargetWords = 2500;
-export const excerptWords = 250;
 
 export type PageSection = {
   index: number;
@@ -58,20 +57,6 @@ export function paginate(text: LiteraryText): PageSection[][] {
   });
   pages.push(page);
   return pages;
-}
-
-export function excerpt(firstPage: PageSection[]): PageSection[] {
-  const result: PageSection[] = [];
-  let words = 0;
-
-  for (const section of firstPage) {
-    for (const block of section.blocks) {
-      if (words >= excerptWords) return result;
-      appendBlock(result, section.title, section.index, block, false);
-      words += countWords(blockText(block));
-    }
-  }
-  return result;
 }
 
 function balancedTarget(words: number) {

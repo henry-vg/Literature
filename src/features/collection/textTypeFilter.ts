@@ -1,5 +1,5 @@
 import type { TFunction } from "i18next";
-import { foldText, textTypes } from "./literaryText";
+import { foldText, textTypes } from "../texts/literaryText";
 
 export const textTypeSearchParam = "tipo";
 
