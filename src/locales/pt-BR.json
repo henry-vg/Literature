@@ -54,6 +54,7 @@
       "label": "Ano de publicação",
       "any": "Qualquer ano"
     },
+    "count_zero": "{{count, number}} textos",
     "count_one": "{{count, number}} texto",
     "count_other": "{{count, number}} textos",
     "empty": "Ainda não há textos publicados.",

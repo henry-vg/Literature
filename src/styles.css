@@ -1,4 +1,5 @@
 :root {
+  overflow-y: scroll;
   --font-display: var(--mui-fontFamily-display);
   --font-text: var(--mui-fontFamily-text);
   --font-ui: var(--mui-fontFamily-ui);
