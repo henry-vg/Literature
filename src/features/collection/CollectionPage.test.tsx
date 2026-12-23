@@ -193,7 +193,7 @@ describe("CollectionPage", () => {
         within(article)
           .getByRole("link", { name: "Continuar a leitura" })
           .getAttribute("href"),
-      ).toBe("/textos/malesuada-cursus");
+      ).toBe("/texts/malesuada-cursus");
       expect(within(article).getByText("30 min de leitura")).toBeTruthy();
     });
 
@@ -233,7 +233,7 @@ describe("CollectionPage", () => {
 
       await choose("Ordenação", "Título de A a Z");
 
-      expect(searchParams(router)).toBe("?ordem=a-z");
+      expect(searchParams(router)).toBe("?order=a-z");
       await waitFor(() =>
         expect(feedTitles()).toEqual([
           "Aenean sidera",
@@ -251,7 +251,7 @@ describe("CollectionPage", () => {
 
   describe("index view", () => {
     it("lists texts with their dates, reading times, titles and first lines", async () => {
-      await renderCollection("/?vista=indice");
+      await renderCollection("/?view=index");
 
       expect(document.title).toBe("Henry Galletto | Literatura");
       expect(currentView()).toBe("Índice");
@@ -264,7 +264,7 @@ describe("CollectionPage", () => {
         within(first)
           .getByRole("link", { name: "Aenean sidera" })
           .getAttribute("href"),
-      ).toBe("/textos/aenean-sidera");
+      ).toBe("/texts/aenean-sidera");
       expect(
         within(first).getByText(
           "Lorem ipsum dolor sit amet, consectetuer adipiscing elit.",
@@ -273,7 +273,7 @@ describe("CollectionPage", () => {
     });
 
     it("searches regardless of accents and highlights the matches", async () => {
-      const { router } = await renderCollection("/?vista=indice");
+      const { router } = await renderCollection("/?view=index");
 
       await search("AÉNEAN sidera");
 
@@ -282,13 +282,13 @@ describe("CollectionPage", () => {
       );
       expect(indexTitles()).toEqual(["Aenean sidera"]);
       expect(marks()).toEqual(["Aenean", "sidera"]);
-      expect(new URLSearchParams(searchParams(router)).get("busca")).toBe(
+      expect(new URLSearchParams(searchParams(router)).get("search")).toBe(
         "AÉNEAN sidera",
       );
     });
 
     it("shows the passage where the content matches", async () => {
-      await renderCollection("/?vista=indice&em=conteudo");
+      await renderCollection("/?view=index&field=content");
 
       await search("itinera");
 
@@ -300,13 +300,13 @@ describe("CollectionPage", () => {
     });
 
     it("restricts the search field and clears an empty search", async () => {
-      const { router } = await renderCollection("/?vista=indice");
+      const { router } = await renderCollection("/?view=index");
 
       await toggleField("Conteúdo");
       await search("pluviae");
 
       expect(searchParams(router)).toBe(
-        "?vista=indice&em=titulo&busca=pluviae",
+        "?view=index&field=title&search=pluviae",
       );
       await screen.findByText("Nenhum texto encontrado.");
       expect(screen.queryByRole("list")).toBeNull();
@@ -327,11 +327,11 @@ describe("CollectionPage", () => {
       await waitFor(() =>
         expect(screen.getByRole("status").textContent).toBe("30 textos"),
       );
-      expect(searchParams(router)).toBe("?vista=indice");
+      expect(searchParams(router)).toBe("?view=index");
     });
 
     it("filters by year and sorts the results", async () => {
-      const { router } = await renderCollection("/?vista=indice");
+      const { router } = await renderCollection("/?view=index");
 
       await choose("Ano de publicação", "2024");
       expect(indexTitles()).toEqual(["Brevitas", "Duis elementum"]);
@@ -339,11 +339,11 @@ describe("CollectionPage", () => {
       await choose("Ordenação", "Mais antigos");
 
       expect(indexTitles()).toEqual(["Duis elementum", "Brevitas"]);
-      expect(searchParams(router)).toBe("?vista=indice&ano=2024&ordem=antigos");
+      expect(searchParams(router)).toBe("?view=index&year=2024&order=oldest");
     });
 
     it("filters by text type", async () => {
-      const { router } = await renderCollection("/?vista=indice");
+      const { router } = await renderCollection("/?view=index");
 
       await choose("Tipo de texto", "Poema");
 
@@ -353,16 +353,16 @@ describe("CollectionPage", () => {
         "Duis elementum",
       ]);
       expect(indexTitles()).not.toContain("Aenean sidera");
-      expect(searchParams(router)).toBe("?vista=indice&tipo=poema");
+      expect(searchParams(router)).toBe("?view=index&type=poem");
 
       await choose("Tipo de texto", "Qualquer tipo");
       expect(screen.getByRole("status").textContent).toBe("30 textos");
-      expect(searchParams(router)).toBe("?vista=indice");
+      expect(searchParams(router)).toBe("?view=index");
     });
 
     it("restores the search from the address", async () => {
       await renderCollection(
-        "/?vista=indice&busca=zelus&em=titulo&ano=2023&tipo=prosa",
+        "/?view=index&search=zelus&field=title&year=2023&type=prose",
       );
 
       expect((screen.getByRole("searchbox") as HTMLInputElement).value).toBe(
@@ -386,11 +386,11 @@ describe("CollectionPage", () => {
 
       await toggleField("Conteúdo");
       expect(checkedFields()).toEqual(["Título"]);
-      expect(searchParams(router)).toBe("?em=titulo");
+      expect(searchParams(router)).toBe("?field=title");
 
       await toggleField("Título");
       expect(checkedFields()).toEqual(["Conteúdo"]);
-      expect(searchParams(router)).toBe("?em=conteudo");
+      expect(searchParams(router)).toBe("?field=content");
 
       await toggleField("Título");
       expect(checkedFields()).toEqual(["Título", "Conteúdo"]);
@@ -398,7 +398,7 @@ describe("CollectionPage", () => {
     });
 
     it("tells how many secondary filters are active", async () => {
-      await renderCollection("/?tipo=poema&em=titulo");
+      await renderCollection("/?type=poem&field=title");
       const toggle = screen.getByRole("button", { name: "Filtros (2)" });
       expect(toggle.getAttribute("aria-expanded")).toBe("false");
       expect(
@@ -413,14 +413,14 @@ describe("CollectionPage", () => {
     });
 
     it("switches views keeping the search, filters and order", async () => {
-      const { router } = await renderCollection("/?tipo=poema&ordem=a-z");
+      const { router } = await renderCollection("/?type=poem&order=a-z");
       const feed = feedTitles();
       expect(feed[0]).toBe("Aptent per conubia");
 
       await showView("Índice");
 
       expect(currentView()).toBe("Índice");
-      expect(searchParams(router)).toBe("?tipo=poema&ordem=a-z&vista=indice");
+      expect(searchParams(router)).toBe("?type=poem&order=a-z&view=index");
       expect(router.state.historyAction).toBe("REPLACE");
       expect(screen.getByRole("status").textContent).toBe("13 textos");
       expect(indexTitles().slice(0, feed.length)).toEqual(feed);
@@ -428,12 +428,12 @@ describe("CollectionPage", () => {
       await showView("Leitura");
 
       expect(currentView()).toBe("Leitura");
-      expect(searchParams(router)).toBe("?tipo=poema&ordem=a-z");
+      expect(searchParams(router)).toBe("?type=poem&order=a-z");
       expect(feedTitles()).toEqual(feed);
     });
 
     it("keeps how many texts each view shows when returning", async () => {
-      const { router } = await renderCollection("/?vista=indice");
+      const { router } = await renderCollection("/?view=index");
       await click("button", "Mostrar mais textos");
       await waitFor(() => expect(indexTitles()).toHaveLength(30));
 
@@ -442,7 +442,7 @@ describe("CollectionPage", () => {
       await showView("Índice");
       expect(indexTitles()).toHaveLength(30);
 
-      await act(() => router.navigate("/textos/zelus"));
+      await act(() => router.navigate("/texts/zelus"));
       await screen.findByRole("heading", { level: 1, name: "Zelus" });
       await act(() => router.navigate(-1));
 
@@ -451,7 +451,7 @@ describe("CollectionPage", () => {
 
     it("keeps a random order across views and returns, and reshuffles on request", async () => {
       const { texts } = await loadCollection();
-      const { router } = await renderCollection("/?ordem=acaso");
+      const { router } = await renderCollection("/?order=random");
       const entry = () =>
         (router.state.location.state as EntryLocationState | null)?.entry ??
         router.state.location.key;
@@ -472,7 +472,7 @@ describe("CollectionPage", () => {
 
       await click("button", "Mostrar mais textos");
       await waitFor(() => expect(feedTitles()).toHaveLength(10));
-      await act(() => router.navigate("/textos/brevitas"));
+      await act(() => router.navigate("/texts/brevitas"));
       await screen.findByRole("heading", { level: 1, name: "Brevitas" });
       await act(() => router.navigate(-1));
 
@@ -489,7 +489,7 @@ describe("CollectionPage", () => {
 
     it("keeps the random order while the criteria change", async () => {
       const { texts } = await loadCollection();
-      const { router } = await renderCollection("/?ordem=acaso");
+      const { router } = await renderCollection("/?order=random");
       const initial = feedTitles();
       const seed = JSON.parse(
         sessionStorage.getItem(`seed:${router.state.location.key}`)!,

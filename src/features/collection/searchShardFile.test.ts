@@ -11,7 +11,7 @@ describe("search shard file", () => {
     expect(await response.json()).toEqual({ zelus: [position] });
   });
 
-  it.each(["/dados/busca/titulo/xy.json", "/dados/busca/autor/ze.json"])(
+  it.each(["/data/search/title/xy.json", "/data/search/author/ze.json"])(
     "does not serve %s",
     async (path) => {
       expect((await fetch(path)).status).toBe(404);

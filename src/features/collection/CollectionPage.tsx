@@ -21,6 +21,7 @@ import "./collection.css";
 
 export const readingBatchSize = 5;
 export const indexBatchSize = 20;
+const indexSummaryLength = 320;
 
 export async function loader() {
   const { texts } = await loadCollection();
@@ -29,7 +30,7 @@ export async function loader() {
   return {
     texts: texts.map((text): IndexText => ({
       ...textEntry(text),
-      summary: textSummary(text),
+      summary: textSummary(text, indexSummaryLength),
     })),
     openings: Object.fromEntries(
       newest

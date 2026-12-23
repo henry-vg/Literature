@@ -31,10 +31,10 @@ describe("Pager", () => {
     ).toBe("page");
     expect(
       screen.getByRole("link", { name: "Anterior" }).getAttribute("href"),
-    ).toBe("/textos/texto");
+    ).toBe("/texts/texto");
     expect(
       screen.getByRole("link", { name: "Próxima" }).getAttribute("href"),
-    ).toBe("/textos/texto/3");
+    ).toBe("/texts/texto/3");
   });
 
   it("replaces distant pages with gaps around the current page", () => {

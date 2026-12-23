@@ -4,7 +4,7 @@ import { renderRoute } from "./renderRoute";
 
 describe("SiteFrame", () => {
   it("shows the identity linking to the collection", async () => {
-    renderRoute("/textos/brevitas");
+    renderRoute("/texts/brevitas");
     const header = await screen.findByRole("banner");
 
     expect(

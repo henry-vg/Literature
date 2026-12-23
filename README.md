@@ -28,7 +28,7 @@ O servidor usa o acervo de `content/texts/` por padrão. Abra o endereço inform
 
 ## Textos
 
-Cada texto é um arquivo JSON em [`content/texts/`](content/texts/). O campo `slug` define o endereço: `"slug": "sobre-o-tempo"` publica o texto em `/textos/sobre-o-tempo`. O nome do arquivo não aparece no site, mas convém repetir o slug para encontrar o texto com facilidade.
+Cada texto é um arquivo JSON em [`content/texts/`](content/texts/). O campo `slug` define o endereço: `"slug": "sobre-o-tempo"` publica o texto em `/texts/sobre-o-tempo`. O nome do arquivo não aparece no site, mas convém repetir o slug para encontrar o texto com facilidade.
 
 | Campo      | Conteúdo                                                                                 |
 | ---------- | ---------------------------------------------------------------------------------------- |
@@ -74,25 +74,25 @@ O corpo é uma lista de blocos. Um texto entre aspas é um parágrafo, e uma lis
 
 A linha `$schema` aponta para [`content/text.schema.json`](content/text.schema.json) e ativa o preenchimento e a validação no editor. O build valida os textos com o mesmo schema, e `npm test` valida todo o acervo. Um arquivo inválido ou um slug repetido interrompem o build e o servidor de desenvolvimento com uma mensagem que indica o arquivo e o campo, como `Invalid text "tarde.json": /type must be equal to one of the allowed values: prose, poem`.
 
-Para criar um tipo, acrescente seu identificador ao `enum` de `type` no schema e o nome exibido em `textType` de [`src/locales/pt-BR.json`](src/locales/pt-BR.json). O filtro de tipo passa a oferecê-lo, com o endereço derivado do nome, como `?tipo=poema`. `npm test` falha se faltar o nome de algum tipo.
+Para criar um tipo, acrescente seu identificador ao `enum` de `type` no schema e o nome exibido em `textType` de [`src/locales/pt-BR.json`](src/locales/pt-BR.json). O filtro de tipo passa a oferecê-lo, com o identificador do schema na URL, como `?type=poem`. `npm test` falha se faltar o nome de algum tipo.
 
 Um texto com mais de 4.000 palavras é dividido em páginas de cerca de 2.500 palavras. Quando possível, um capítulo começa em página nova.
 
-Na Leitura, cada texto ocupa no máximo a altura de 24 linhas do corpo, contando o espaço de parágrafos, estrofes, títulos de capítulo e separadores. O texto que cabe aparece inteiro. O que passa termina na última linha inteira dentro desse espaço, sem partir um verso, seguido de [...] numa linha própria, como na supressão de uma citação, e de **Continuar a leitura** com o tempo de leitura. O corte acompanha a largura da tela e não depende da paginação. O limite fica em `feedLines`, no `layout` de [`src/theme.ts`](src/theme.ts). No Índice, cada texto traz a data, o tipo e o tempo de leitura.
+Na Leitura, cada texto ocupa no máximo a altura de 24 linhas do corpo, contando o espaço de parágrafos, estrofes, títulos de capítulo e separadores. O texto que cabe aparece inteiro. O que passa termina na última linha inteira dentro desse espaço, sem partir um verso, seguido de [...] numa linha própria, como na supressão de uma citação, e de **Continuar a leitura** com o tempo de leitura. O corte acompanha a largura da tela e não depende da paginação. O limite fica em `feedLines`, no `layout` de [`src/theme.ts`](src/theme.ts). No Índice, cada texto traz a data, o tipo, o tempo de leitura e um trecho de até duas linhas visíveis, conforme a largura da tela.
 
 ## Páginas e endereços
 
-| Endereço                  | Página                                                                                                                                                                                                                                  |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                       | Acervo na Leitura ou, com `vista=indice`, no Índice. `busca=` com o termo, `em=titulo` ou `em=conteudo`, `tipo=prosa` ou `tipo=poema`, `ano=` e `ordem=`, que aceita `recentes`, `antigos`, `a-z`, `z-a`, `curtos`, `longos` e `acaso`. |
-| `/textos/<nome>`          | Texto completo ou sua primeira página.                                                                                                                                                                                                  |
-| `/textos/<nome>/<página>` | Páginas seguintes de um texto longo, a partir da 2.                                                                                                                                                                                     |
+| Endereço                 | Página                                                                                                                                                                                                                                      |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                      | Acervo na Leitura ou, com `view=index`, no Índice. `search=` com o termo, `field=title` ou `field=content`, `type=prose` ou `type=poem`, `year=` e `order=`, que aceita `newest`, `oldest`, `a-z`, `z-a`, `shortest`, `longest` e `random`. |
+| `/texts/<nome>`          | Texto completo ou sua primeira página.                                                                                                                                                                                                      |
+| `/texts/<nome>/<página>` | Páginas seguintes de um texto longo, a partir da 2.                                                                                                                                                                                         |
 
 A busca encontra as palavras que começam pelos termos digitados, sem diferenciar acentos e maiúsculas. Todos os termos precisam aparecer, e os de uma só letra são ignorados. Trocar de visualização mantém a busca, os filtros e a ordem, inclusive a ordem aleatória, que só muda em **Sortear de novo**.
 
 ## Publicação
 
-O build lê os textos e gera o site em `build/client/`: o HTML de cada página, com título, descrição e metadados para pré-visualização de links, e os arquivos de dados em `/dados/`, carregados sob demanda.
+O build lê os textos e gera o site em `build/client/`: o HTML de cada página, com título, descrição e metadados para pré-visualização de links, e os arquivos de dados em `/data/`, carregados sob demanda.
 
 Para conferir localmente o mesmo build estático que o CI publica, gere o site com o acervo real e sirva o resultado.
 
@@ -104,7 +104,7 @@ Abra <http://localhost:4173>.
 
 O site é publicado no GitHub Pages, em [henrygalletto.com.br](https://henrygalletto.com.br). A cada push na `main`, o workflow `.github/workflows/ci.yml` roda as verificações e, se todas passarem, gera o build e o publica. Para publicar um texto novo, adicione o arquivo em `content/texts/` e envie-o à `main`. Se algum texto for inválido, o build falha e o site no ar continua como estava. O domínio é configurado em Settings → Pages do repositório e no DNS do Registro.br.
 
-Em outra hospedagem, sirva `build/client/` como site estático. O servidor deve resolver um endereço como `/textos/<nome>` para `textos/<nome>/index.html`, com ou sem barra no final, e responder com `404.html` aos endereços que não existem. Netlify, Cloudflare Pages e GitHub Pages fazem isso sem configuração. Verifique a abertura direta e a recarga de um endereço como `/textos/<nome>/2`.
+Em outra hospedagem, sirva `build/client/` como site estático. O servidor deve resolver um endereço como `/texts/<nome>` para `texts/<nome>/index.html`, com ou sem barra no final, e responder com `404.html` aos endereços que não existem. Netlify, Cloudflare Pages e GitHub Pages fazem isso sem configuração. Verifique a abertura direta e a recarga de um endereço como `/texts/<nome>/2`.
 
 ## Testes de navegador e revisão visual
 

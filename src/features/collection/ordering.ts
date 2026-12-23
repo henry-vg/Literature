@@ -11,16 +11,16 @@ export const textOrders = [
 ] as const;
 export type TextOrder = (typeof textOrders)[number];
 
-export const orderSearchParam = "ordem";
+export const orderSearchParam = "order";
 
 const orderParamValues: Record<TextOrder, string> = {
-  newest: "recentes",
-  oldest: "antigos",
+  newest: "newest",
+  oldest: "oldest",
   titleAsc: "a-z",
   titleDesc: "z-a",
-  shortest: "curtos",
-  longest: "longos",
-  random: "acaso",
+  shortest: "shortest",
+  longest: "longest",
+  random: "random",
 };
 
 export function orderFromParam(value: string | null): TextOrder {

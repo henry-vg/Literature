@@ -11,6 +11,7 @@ type Layout = {
   feedTextSize: string;
   textSizesPerLine: string;
   feedLines: string;
+  indexLines: string;
   marginColumn: string;
   marginGap: string;
 };
@@ -35,6 +36,7 @@ export const layout: Layout = {
   feedTextSize: "1rem",
   textSizesPerLine: "35",
   feedLines: "24",
+  indexLines: "2",
   marginColumn: "8.5rem",
   marginGap: "3rem",
 };

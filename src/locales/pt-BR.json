@@ -2,7 +2,7 @@
   "site": {
     "title": "Henry Galletto",
     "tagline": "Literatura",
-    "description": "Prosa e poesia de Henry Galletto.",
+    "description": "Literatura, por Henry Galletto.",
     "documentTitle": "{{site}} | {{tagline}}",
     "pageTitle": "{{page}} | {{site}}"
   },

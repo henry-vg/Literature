@@ -1,7 +1,7 @@
 import { useDeferredValue, useEffect, useEffectEvent, useState } from "react";
-import { useTranslation } from "react-i18next";
 import { useEntryState } from "../../useEntryState";
 import { useHydratedSearchParams } from "../../useHydratedSearchParams";
+import { textTypes } from "../texts/literaryText";
 import {
   orderFromParam,
   orderSearchParam,
@@ -10,49 +10,30 @@ import {
   type TextOrder,
 } from "./ordering";
 import { searchFields, type SearchField } from "./search";
-import {
-  textTypeFromParam,
-  textTypeSearchParam,
-  textTypeToParam,
-} from "./textTypeFilter";
 
 export const collectionViews = ["reading", "index"] as const;
 export type CollectionView = (typeof collectionViews)[number];
 
-const viewParam = "vista";
-const queryParam = "busca";
-const fieldParam = "em";
-const yearParam = "ano";
-const viewParamValues: Record<CollectionView, string> = {
-  reading: "",
-  index: "indice",
-};
-const fieldParamValues: Record<SearchField, string> = {
-  all: "",
-  title: "titulo",
-  content: "conteudo",
-};
+const viewParam = "view";
+const queryParam = "search";
+const fieldParam = "field";
+const yearParam = "year";
+const typeParam = "type";
 
 export type CollectionFilterState = ReturnType<typeof useCollectionFilters>;
 
 export function useCollectionFilters(years: readonly number[]) {
-  const { t } = useTranslation();
   const [params, updateParams, paramsPending] = useHydratedSearchParams();
   const [storedSeed, storeSeed, seedPending] = useEntryState<number>("seed");
   const [fallbackSeed] = useState(randomSeed);
   const [draft, setDraft] = useState<string>();
   const query = draft ?? params.get(queryParam) ?? "";
   const deferredQuery = useDeferredValue(query);
-  const view =
-    collectionViews.find(
-      (item) => viewParamValues[item] === (params.get(viewParam) ?? ""),
-    ) ?? "reading";
+  const view = params.get(viewParam) === "index" ? "index" : "reading";
   const field =
-    searchFields.find(
-      (item) => fieldParamValues[item] === params.get(fieldParam),
-    ) ?? "all";
+    searchFields.find((item) => item === params.get(fieldParam)) ?? "all";
   const year = years.find((item) => String(item) === params.get(yearParam));
-  const type = textTypeFromParam(params.get(textTypeSearchParam), t);
+  const type = textTypes.find((item) => item === params.get(typeParam));
   const order = orderFromParam(params.get(orderSearchParam));
   const seed = storedSeed ?? fallbackSeed;
   const refinements =
@@ -80,25 +61,25 @@ export function useCollectionFilters(years: readonly number[]) {
     pending: paramsPending || seedPending || query !== deferredQuery,
     viewSearch(value: CollectionView) {
       const next = new URLSearchParams(params);
-      if (viewParamValues[value]) next.set(viewParam, viewParamValues[value]);
+      if (value === "index") next.set(viewParam, value);
       else next.delete(viewParam);
       return `?${next}`;
     },
     setView(value: CollectionView) {
-      updateParams({ [viewParam]: viewParamValues[value] });
+      updateParams({ [viewParam]: value === "index" ? value : "" });
     },
     setQuery(value: string) {
       setDraft(value);
       updateParams({ [queryParam]: value.trim() });
     },
     setField(value: SearchField) {
-      updateParams({ [fieldParam]: fieldParamValues[value] });
+      updateParams({ [fieldParam]: value === "all" ? "" : value });
     },
     setYear(value: number | undefined) {
       updateParams({ [yearParam]: value === undefined ? "" : String(value) });
     },
     setType(value: string | undefined) {
-      updateParams({ [textTypeSearchParam]: textTypeToParam(value, t) });
+      updateParams({ [typeParam]: value ?? "" });
     },
     setOrder(value: TextOrder) {
       if (value === "random") storeSeed(randomSeed());
@@ -115,7 +96,7 @@ export function useCollectionFilters(years: readonly number[]) {
         [queryParam]: "",
         [fieldParam]: "",
         [yearParam]: "",
-        [textTypeSearchParam]: "",
+        [typeParam]: "",
       });
     },
   };

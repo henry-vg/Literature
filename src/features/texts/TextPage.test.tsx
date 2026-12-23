@@ -4,7 +4,7 @@ import { renderRoute } from "../../renderRoute";
 
 describe("TextPage", () => {
   it("shows a complete text with its marginal notes", async () => {
-    renderRoute("/textos/aenean-sidera");
+    renderRoute("/texts/aenean-sidera");
 
     expect(
       await screen.findByRole("heading", {
@@ -37,7 +37,7 @@ describe("TextPage", () => {
   });
 
   it("separates untitled parts of a poem", async () => {
-    renderRoute("/textos/duis-elementum");
+    renderRoute("/texts/duis-elementum");
 
     expect(await screen.findByText("Poema")).toBeTruthy();
     expect(screen.getByText("Lorem ipsum dolor sit amet.")).toBeTruthy();
@@ -46,7 +46,7 @@ describe("TextPage", () => {
   });
 
   it("divides a long text into pages", async () => {
-    const { router } = renderRoute("/textos/malesuada-cursus");
+    const { router } = renderRoute("/texts/malesuada-cursus");
     const pager = () =>
       screen.getByRole("navigation", { name: "Páginas do texto" });
 
@@ -66,7 +66,7 @@ describe("TextPage", () => {
     fireEvent.click(within(pager()).getByRole("link", { name: "Próxima" }));
 
     expect(await screen.findByText("Página 2 de 3")).toBeTruthy();
-    expect(router.state.location.pathname).toBe("/textos/malesuada-cursus/2");
+    expect(router.state.location.pathname).toBe("/texts/malesuada-cursus/2");
     expect(document.title).toBe("Malesuada cursus | Henry Galletto");
     expect(
       screen.getByRole("heading", { level: 2, name: "II. Tellus" }),
@@ -77,20 +77,20 @@ describe("TextPage", () => {
       within(pager())
         .getByRole("link", { name: "Anterior" })
         .getAttribute("href"),
-    ).toBe("/textos/malesuada-cursus");
+    ).toBe("/texts/malesuada-cursus");
     expect(
       within(pager())
         .getByRole("link", { name: "Próxima" })
         .getAttribute("href"),
-    ).toBe("/textos/malesuada-cursus/3");
+    ).toBe("/texts/malesuada-cursus/3");
   });
 
   it.each([
-    "/textos/inexistente",
-    "/textos/malesuada-cursus/1",
-    "/textos/malesuada-cursus/4",
-    "/textos/malesuada-cursus/02",
-    "/textos/brevitas/2",
+    "/texts/nonexistent",
+    "/texts/malesuada-cursus/1",
+    "/texts/malesuada-cursus/4",
+    "/texts/malesuada-cursus/02",
+    "/texts/brevitas/2",
   ])("explains that %s does not exist", async (path) => {
     renderRoute(path);
 

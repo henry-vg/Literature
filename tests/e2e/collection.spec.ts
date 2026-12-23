@@ -104,7 +104,7 @@ test("returns to the same place after continuing a long text", async ({
   const { y } = (await link.boundingBox())!;
 
   await link.click();
-  await expect(page).toHaveURL(/\/textos\/malesuada-cursus$/);
+  await expect(page).toHaveURL(/\/texts\/malesuada-cursus$/);
   await expect(page.getByRole("main")).toBeFocused();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Malesuada cursus",
@@ -178,7 +178,7 @@ test("cuts the texts again once the fonts load", async ({ page }) => {
 test("shows the passage of a match below the visible lines", async ({
   page,
 }) => {
-  await loadFeed(page, "/?busca=itinera");
+  await loadFeed(page, "/?search=itinera");
   const article = entryOf(page, "Malesuada cursus");
   await expect(article.locator(".entry-body mark").first()).toHaveText(
     "itinera",
@@ -191,7 +191,7 @@ test("shows the passage of a match below the visible lines", async ({
   );
   await expect(article.locator(".entry-body")).toHaveCount(0);
 
-  await loadFeed(page, "/?busca=vestigia");
+  await loadFeed(page, "/?search=vestigia");
   await expect(article.locator(".entry-passage mark").first()).toHaveText(
     "vestigia",
   );
@@ -200,12 +200,35 @@ test("shows the passage of a match below the visible lines", async ({
   ).toBeVisible();
 });
 
+test("limits index excerpts to two rendered lines", async ({ page }) => {
+  await loadFeed(page, "/?view=index");
+  await expect(indexTitles(page).first()).toHaveText("Aenean sidera");
+
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    const excerpts = await page.locator(".index-excerpt").evaluateAll((nodes) =>
+      nodes.map((node) => ({
+        lines:
+          node.getBoundingClientRect().height /
+          parseFloat(getComputedStyle(node).lineHeight),
+        clipped: node.scrollHeight > node.clientHeight + 1,
+      })),
+    );
+    expect(excerpts.length).toBeGreaterThan(0);
+    for (const excerpt of excerpts)
+      expect(excerpt.lines).toBeLessThanOrEqual(2.02);
+    expect(
+      excerpts.some((excerpt) => excerpt.clipped && excerpt.lines > 1.98),
+    ).toBe(true);
+  }
+});
+
 test("switches views keeping the search and filters after reloading", async ({
   page,
 }) => {
   await page.goto("/");
   await views(page).getByRole("link", { name: "Índice" }).click();
-  await expect(page).toHaveURL(/\/\?vista=indice$/);
+  await expect(page).toHaveURL(/\/\?view=index$/);
   await expect(page.getByRole("status")).toHaveText("30 textos");
 
   await page
@@ -215,7 +238,7 @@ test("switches views keeping the search and filters after reloading", async ({
   await expect(page.locator("mark")).toHaveText(["caelestia"]);
 
   await views(page).getByRole("link", { name: "Leitura" }).click();
-  await expect(page).toHaveURL(/\/\?busca=caelestia$/);
+  await expect(page).toHaveURL(/\/\?search=caelestia$/);
   await expect(page.getByRole("status")).toHaveText("1 texto");
   await expect(feedTitles(page)).toHaveText(["Cras caelestia"]);
   await expect(page.getByRole("searchbox")).toHaveValue("caelestia");
@@ -239,7 +262,7 @@ test("switches views keeping the search and filters after reloading", async ({
   await expect(
     page.getByRole("checkbox", { name: "Conteúdo" }),
   ).not.toBeChecked();
-  await expect(page).toHaveURL(/\/\?vista=indice&ano=2024&em=titulo$/);
+  await expect(page).toHaveURL(/\/\?view=index&year=2024&field=title$/);
 
   await page.reload();
   await expect(page.getByRole("checkbox", { name: "Título" })).toBeChecked();
@@ -256,10 +279,10 @@ test("switches views keeping the search and filters after reloading", async ({
 test("opens a text from the index and returns to the same search", async ({
   page,
 }) => {
-  await page.goto("/?vista=indice&busca=ignibus");
+  await page.goto("/?view=index&search=ignibus");
 
   await page.getByRole("link", { name: "Malesuada cursus" }).click();
-  await expect(page).toHaveURL(/\/textos\/malesuada-cursus$/);
+  await expect(page).toHaveURL(/\/texts\/malesuada-cursus$/);
   await expect(page).toHaveTitle("Malesuada cursus | Henry Galletto");
 
   await page.goBack();
@@ -275,11 +298,11 @@ test("keeps the loading bar at the top while scrolling during a search", async (
   const delayed = new Promise<void>((resolve) => {
     release = resolve;
   });
-  await page.route("**/dados/busca/**", async (route) => {
+  await page.route("**/data/search/**", async (route) => {
     await delayed;
     await route.continue();
   });
-  await page.goto("/?vista=indice");
+  await page.goto("/?view=index");
   const loadingBar = page.getByRole("progressbar", { name: "Carregando" });
   await expect(page.getByRole("status")).toHaveText("30 textos");
 
@@ -319,7 +342,7 @@ test("filters the feed by type and keeps its order and URL", async ({
   ]);
   await page.keyboard.press("End");
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\?tipo=poema$/);
+  await expect(page).toHaveURL(/\?type=poem$/);
   await expect(type).toBeFocused();
   await expect(page.getByRole("status")).toHaveText("13 textos");
   await expect(feedTitles(page).first()).toHaveText("Cras caelestia");
@@ -329,7 +352,7 @@ test("filters the feed by type and keeps its order and URL", async ({
 
   await page.getByRole("combobox", { name: "Ordenação" }).click();
   await page.getByRole("option", { name: "Título de A a Z" }).click();
-  await expect(page).toHaveURL(/\?tipo=poema&ordem=a-z$/);
+  await expect(page).toHaveURL(/\?type=poem&order=a-z$/);
   await expect(feedTitles(page).first()).toHaveText("Aptent per conubia");
 
   await page.reload();
@@ -337,15 +360,15 @@ test("filters the feed by type and keeps its order and URL", async ({
   await expect(feedTitles(page).first()).toHaveText("Aptent per conubia");
 
   await page.getByRole("link", { name: "Aptent per conubia" }).click();
-  await expect(page).toHaveURL(/\/textos\/aptent-per-conubia$/);
+  await expect(page).toHaveURL(/\/texts\/aptent-per-conubia$/);
   await page.goBack();
-  await expect(page).toHaveURL(/\?tipo=poema&ordem=a-z$/);
+  await expect(page).toHaveURL(/\?type=poem&order=a-z$/);
   await expect(type).toHaveText("Poema");
   await expect(feedTitles(page).first()).toHaveText("Aptent per conubia");
 
   await type.click();
   await page.getByRole("option", { name: "Qualquer tipo" }).click();
-  await expect(page).toHaveURL(/\?ordem=a-z$/);
+  await expect(page).toHaveURL(/\?order=a-z$/);
   await expect(feedTitles(page).first()).toHaveText("Aenean sidera");
 });
 
@@ -355,7 +378,7 @@ test("keeps a random order after reloading, refining, switching views and return
   await page.goto("/");
   await page.getByRole("combobox", { name: "Ordenação" }).click();
   await page.getByRole("option", { name: "Ao acaso" }).click();
-  await expect(page).toHaveURL(/\?ordem=acaso$/);
+  await expect(page).toHaveURL(/\?order=random$/);
   await expect(
     page.getByRole("button", { name: "Sortear de novo" }),
   ).toBeVisible();
@@ -367,10 +390,10 @@ test("keeps a random order after reloading, refining, switching views and return
   const type = page.getByRole("combobox", { name: "Tipo de texto" });
   await type.click();
   await page.getByRole("option", { name: "Prosa" }).click();
-  await expect(page).toHaveURL(/\?ordem=acaso&tipo=prosa$/);
+  await expect(page).toHaveURL(/\?order=random&type=prose$/);
   await type.click();
   await page.getByRole("option", { name: "Qualquer tipo" }).click();
-  await expect(page).toHaveURL(/\?ordem=acaso$/);
+  await expect(page).toHaveURL(/\?order=random$/);
   await expect(feedTitles(page)).toHaveText(order);
 
   await views(page).getByRole("link", { name: "Índice" }).click();
@@ -382,7 +405,7 @@ test("keeps a random order after reloading, refining, switching views and return
   await page.getByRole("link", { name: order[1] }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(order[1]);
   await page.goBack();
-  await expect(page).toHaveURL(/\?ordem=acaso&vista=indice$/);
+  await expect(page).toHaveURL(/\?order=random&view=index$/);
   expect((await indexTitles(page).allTextContents()).slice(0, 5)).toEqual(
     order,
   );
@@ -400,13 +423,13 @@ test("hydrates any view of the collection without errors", async ({ page }) => {
     if (message.type() === "error") errors.push(message.text());
   });
 
-  await page.goto("/?vista=indice&ordem=acaso&busca=lorem");
+  await page.goto("/?view=index&order=random&search=lorem");
   await expect(
     views(page).getByRole("link", { name: "Índice" }),
   ).toHaveAttribute("aria-current", "page");
   await expect(indexTitles(page).first()).toBeVisible();
 
-  await page.goto("/?tipo=poema");
+  await page.goto("/?type=poem");
   await expect(feedTitles(page).first()).toHaveText("Cras caelestia");
   expect(errors).toEqual([]);
 });
@@ -429,6 +452,10 @@ test.describe("before hydration", () => {
     await page.goto("/");
 
     await expect(page).toHaveTitle("Henry Galletto | Literatura");
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      "content",
+      "Literatura, por Henry Galletto.",
+    );
     await expect(feedTitles(page)).toHaveText([
       "Aenean sidera",
       "Cras caelestia",
@@ -451,7 +478,7 @@ test.describe("before hydration", () => {
     ).toBeVisible();
     await expect(
       views(page).getByRole("link", { name: "Índice" }),
-    ).toHaveAttribute("href", "/?vista=indice");
+    ).toHaveAttribute("href", "/?view=index");
   });
 });
 

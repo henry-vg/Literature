@@ -343,9 +343,13 @@
 }
 
 .index-excerpt {
+  display: -webkit-box;
   margin: 0.45rem 0 0;
+  overflow: hidden;
   font: 1rem/1.6 var(--font-text);
   text-wrap: pretty;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--mui-layout-indexLines);
 }
 
 .index-arrow {

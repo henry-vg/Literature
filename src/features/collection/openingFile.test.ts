@@ -11,7 +11,7 @@ describe("opening file", () => {
     expect(opening.sections).toMatchObject([{ index: 0, title: "I. Porta" }]);
   });
 
-  it.each(["/dados/aberturas/inexistente.json", "/dados/aberturas/zelus"])(
+  it.each(["/data/openings/nonexistent.json", "/data/openings/zelus"])(
     "does not serve %s",
     async (path) => {
       expect((await fetch(path)).status).toBe(404);

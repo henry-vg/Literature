@@ -11,9 +11,9 @@ describe("text page file", () => {
   });
 
   it.each([
-    "/dados/textos/malesuada-cursus/4.json",
-    "/dados/textos/malesuada-cursus/0.json",
-    "/dados/textos/inexistente/1.json",
+    "/data/texts/malesuada-cursus/4.json",
+    "/data/texts/malesuada-cursus/0.json",
+    "/data/texts/nonexistent/1.json",
   ])("does not serve %s", async (path) => {
     expect((await fetch(path)).status).toBe(404);
   });

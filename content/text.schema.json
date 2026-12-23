@@ -10,7 +10,7 @@
     "slug": {
       "type": "string",
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-      "description": "Unique text address, in lowercase letters and numbers joined by hyphens: /textos/<slug>."
+      "description": "Unique text address, in lowercase letters and numbers joined by hyphens: /texts/<slug>."
     },
     "title": {
       "type": "string",

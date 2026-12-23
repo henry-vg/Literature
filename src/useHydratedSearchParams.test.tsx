@@ -91,9 +91,14 @@ describe("useHydratedSearchParams", () => {
     expect(screen.getByText("pending")).toBeTruthy();
     expect(screen.getByText("none")).toBeTruthy();
 
+    await click("Update");
+
+    expect(screen.getByText("pending")).toBeTruthy();
+    expect(screen.getByText("none")).toBeTruthy();
+
     await act(async () => release());
 
     expect(screen.getByText("idle")).toBeTruthy();
-    expect(screen.getByText("wait=1")).toBeTruthy();
+    expect(screen.getByText("wait=1&a=1")).toBeTruthy();
   });
 });
