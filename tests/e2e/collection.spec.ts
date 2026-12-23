@@ -41,6 +41,7 @@ function feedLayout(page: Page) {
         passage: false,
         lines: clip.height / lineHeight,
         clipped: content.height > clip.height + 0.5,
+        omitted: entry.querySelector(".entry-omission")?.textContent === "[…]",
         cutLines,
         maxHeight: body.style.maxHeight,
       };
@@ -53,6 +54,7 @@ async function expectWholeLinesWithinLimit(page: Page) {
     expect(entry.lines, entry.title!).toBeLessThanOrEqual(24.02);
     expect(entry.cutLines, entry.title!).toBe(0);
     expect(entry.continues, entry.title!).toBe(entry.clipped);
+    expect(entry.omitted, entry.title!).toBe(entry.clipped);
   }
 }
 

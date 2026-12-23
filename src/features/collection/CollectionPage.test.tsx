@@ -162,6 +162,7 @@ describe("CollectionPage", () => {
       expect(
         within(prose).queryByRole("link", { name: "Continuar a leitura" }),
       ).toBeNull();
+      expect(within(prose).queryByText("[…]")).toBeNull();
 
       const poem = screen.getByRole("article", { name: "Cras caelestia" });
       expect(within(poem).getByText("nov. 2026")).toBeTruthy();
@@ -187,6 +188,7 @@ describe("CollectionPage", () => {
       expect(
         article.querySelector(".text-body p:last-child")!.textContent,
       ).toMatch(/…$/);
+      expect(within(article).getByText("[…]")).toBeTruthy();
       expect(
         within(article)
           .getByRole("link", { name: "Continuar a leitura" })

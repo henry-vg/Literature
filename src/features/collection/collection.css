@@ -274,6 +274,12 @@
   text-wrap: pretty;
 }
 
+.entry-omission {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font: var(--text-size) / 1.65 var(--font-text);
+}
+
 .entry-continue {
   display: flex;
   flex-wrap: wrap;

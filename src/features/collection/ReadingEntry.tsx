@@ -84,24 +84,33 @@ export default function ReadingEntry({
             <Highlighted segments={passage} />
           </p>
         ) : (
-          <div
-            ref={clipRef}
-            className="entry-body"
-            style={clip && { maxHeight: clip.height ?? "none" }}
-          >
-            <TextBody
-              textType={text.type}
-              sections={sections}
-              headingLevel={3}
-              renderText={
-                openingMatches
-                  ? (value) => (
-                      <Highlighted segments={highlight(value, contentTerms)} />
-                    )
-                  : undefined
-              }
-            />
-          </div>
+          <>
+            <div
+              ref={clipRef}
+              className="entry-body"
+              style={clip && { maxHeight: clip.height ?? "none" }}
+            >
+              <TextBody
+                textType={text.type}
+                sections={sections}
+                headingLevel={3}
+                renderText={
+                  openingMatches
+                    ? (value) => (
+                        <Highlighted
+                          segments={highlight(value, contentTerms)}
+                        />
+                      )
+                    : undefined
+                }
+              />
+            </div>
+            {omitted && (
+              <p className="entry-omission" aria-hidden="true">
+                {t("collection.omission")}
+              </p>
+            )}
+          </>
         )}
         {omitted && (
           <p className="entry-continue">
