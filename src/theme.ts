@@ -10,6 +10,7 @@ type Layout = {
   smallScreenTextSize: string;
   feedTextSize: string;
   textSizesPerLine: string;
+  feedLines: string;
   marginColumn: string;
   marginGap: string;
 };
@@ -27,18 +28,21 @@ const fontFamily: FontFamilies = {
   ui: '"Inter Variable", system-ui, sans-serif',
 };
 
+export const layout: Layout = {
+  pageWidth: "68rem",
+  textSize: "1.0625rem",
+  smallScreenTextSize: "1rem",
+  feedTextSize: "1rem",
+  textSizesPerLine: "35",
+  feedLines: "24",
+  marginColumn: "8.5rem",
+  marginGap: "3rem",
+};
+
 export const theme = createTheme({
   cssVariables: { colorSchemeSelector: "data" },
   fontFamily,
-  layout: {
-    pageWidth: "68rem",
-    textSize: "1.0625rem",
-    smallScreenTextSize: "1rem",
-    feedTextSize: "1rem",
-    textSizesPerLine: "35",
-    marginColumn: "8.5rem",
-    marginGap: "3rem",
-  },
+  layout,
   colorSchemes: {
     light: {
       palette: {

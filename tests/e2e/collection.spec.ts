@@ -13,6 +13,59 @@ function views(page: Page) {
   return page.getByRole("navigation", { name: "Visualização" });
 }
 
+function feedLayout(page: Page) {
+  return page.locator(".feed .entry").evaluateAll((entries) =>
+    entries.map((entry) => {
+      const title = entry.querySelector("h2")!.textContent;
+      const continues = entry.querySelector(".entry-continue") !== null;
+      const body = entry.querySelector<HTMLElement>(".entry-body");
+      if (!body) return { title, continues, passage: true };
+
+      const lineHeight = parseFloat(getComputedStyle(body).lineHeight);
+      const clip = body.getBoundingClientRect();
+      const content = body.firstElementChild!.getBoundingClientRect();
+      let cutLines = 0;
+      const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const range = document.createRange();
+        range.selectNodeContents(walker.currentNode);
+        for (const line of range.getClientRects()) {
+          if (line.top < clip.bottom - 0.5 && line.bottom > clip.bottom + 0.5) {
+            cutLines++;
+          }
+        }
+      }
+      return {
+        title,
+        continues,
+        passage: false,
+        lines: clip.height / lineHeight,
+        clipped: content.height > clip.height + 0.5,
+        cutLines,
+        maxHeight: body.style.maxHeight,
+      };
+    }),
+  );
+}
+
+async function expectWholeLinesWithinLimit(page: Page) {
+  for (const entry of await feedLayout(page)) {
+    expect(entry.lines, entry.title!).toBeLessThanOrEqual(24.02);
+    expect(entry.cutLines, entry.title!).toBe(0);
+    expect(entry.continues, entry.title!).toBe(entry.clipped);
+  }
+}
+
+async function loadFeed(page: Page, path = "/") {
+  await page.goto(path);
+  await expect(page.getByRole("button", { name: /Modo/ })).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+}
+
+function entryOf(page: Page, title: string) {
+  return page.getByRole("article", { name: title });
+}
+
 test("reads the feed and loads the remaining texts while scrolling", async ({
   page,
 }) => {
@@ -40,10 +93,15 @@ test("reads the feed and loads the remaining texts while scrolling", async ({
 test("returns to the same place after continuing a long text", async ({
   page,
 }) => {
-  await page.goto("/");
-  const article = page.getByRole("article", { name: "Malesuada cursus" });
+  await loadFeed(page);
+  await page.addStyleTag({ content: "* { overflow-anchor: none; }" });
+  const link = entryOf(page, "Malesuada cursus").getByRole("link", {
+    name: "Continuar a leitura",
+  });
+  await link.scrollIntoViewIfNeeded();
+  const { y } = (await link.boundingBox())!;
 
-  await article.getByRole("link", { name: "Continuar a leitura" }).click();
+  await link.click();
   await expect(page).toHaveURL(/\/textos\/malesuada-cursus$/);
   await expect(page.getByRole("main")).toBeFocused();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
@@ -51,9 +109,93 @@ test("returns to the same place after continuing a long text", async ({
   );
 
   await page.goBack();
+  await expect(link).toBeInViewport();
+  expect(Math.abs((await link.boundingBox())!.y - y)).toBeLessThanOrEqual(1);
+});
+
+test("shows each text whole or up to its last whole line within the limit", async ({
+  page,
+}) => {
+  await loadFeed(page);
+
+  await expectWholeLinesWithinLimit(page);
+  const layout = await feedLayout(page);
+  expect(layout.find((entry) => entry.title === "Aenean sidera")).toMatchObject(
+    { clipped: false, continues: false },
+  );
+  expect(
+    layout.find((entry) => entry.title === "Malesuada cursus"),
+  ).toMatchObject({ clipped: true, continues: true });
+});
+
+test("cuts the texts again when the width changes", async ({ page }) => {
+  await loadFeed(page);
+  const continueLink = entryOf(page, "Lectus integer").getByRole("link", {
+    name: "Continuar a leitura",
+  });
+  await expect(continueLink).toHaveCount(0);
+
+  const fresh = await page.context().newPage();
+  await fresh.setViewportSize({ width: 390, height: 844 });
+  await loadFeed(fresh);
+  const narrow = await feedLayout(fresh);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(continueLink).toBeVisible();
+  await expect.poll(() => feedLayout(page)).toEqual(narrow);
+  await expectWholeLinesWithinLimit(page);
+
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(continueLink).toHaveCount(0);
+});
+
+test("cuts the texts again once the fonts load", async ({ page }) => {
+  let release = () => {};
+  const fonts = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/*.woff2", async (route) => {
+    await fonts;
+    await route.continue();
+  });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("button", { name: /Modo/ })).toBeVisible();
+  await expectWholeLinesWithinLimit(page);
+  const fallback = await feedLayout(page);
+
+  release();
+  await page.evaluate(() => document.fonts.ready);
+  const fresh = await page.context().newPage();
+  await loadFeed(fresh);
+  const loaded = await feedLayout(fresh);
+  expect(loaded).not.toEqual(fallback);
+  await expect.poll(() => feedLayout(page)).toEqual(loaded);
+  await expectWholeLinesWithinLimit(page);
+});
+
+test("shows the passage of a match below the visible lines", async ({
+  page,
+}) => {
+  await loadFeed(page, "/?busca=itinera");
+  const article = entryOf(page, "Malesuada cursus");
+  await expect(article.locator(".entry-body mark").first()).toHaveText(
+    "itinera",
+  );
+  await expectWholeLinesWithinLimit(page);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(article.locator(".entry-passage mark").first()).toHaveText(
+    "itinera",
+  );
+  await expect(article.locator(".entry-body")).toHaveCount(0);
+
+  await loadFeed(page, "/?busca=vestigia");
+  await expect(article.locator(".entry-passage mark").first()).toHaveText(
+    "vestigia",
+  );
   await expect(
     article.getByRole("link", { name: "Continuar a leitura" }),
-  ).toBeInViewport();
+  ).toBeVisible();
 });
 
 test("switches views keeping the search and filters after reloading", async ({
@@ -297,6 +439,11 @@ test.describe("before hydration", () => {
         .getByRole("article", { name: "Malesuada cursus" })
         .getByRole("link", { name: "Continuar a leitura" }),
     ).toBeVisible();
+    const malesuada = (await feedLayout(page)).find(
+      (entry) => entry.title === "Malesuada cursus",
+    );
+    expect(malesuada?.clipped).toBe(true);
+    expect(malesuada?.lines).toBeCloseTo(24, 1);
     await expect(
       page.getByRole("searchbox", { name: "Buscar nos textos" }),
     ).toBeVisible();
@@ -344,6 +491,7 @@ test.describe("mobile", () => {
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(320);
+    await expectWholeLinesWithinLimit(page);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
     await page.evaluate(() => window.scrollTo(0, 800));

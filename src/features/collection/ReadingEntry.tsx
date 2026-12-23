@@ -10,7 +10,13 @@ import TextMeta from "../texts/TextMeta";
 import { blockLine } from "../texts/textSummary";
 import Highlighted from "./Highlighted";
 import type { TextOpening } from "./opening";
-import { containsTerms, highlight, type SearchField } from "./search";
+import {
+  containsTerms,
+  highlight,
+  snippetSegments,
+  type SearchField,
+} from "./search";
+import { useLineClip } from "./useLineClip";
 import { usePassage } from "./usePassage";
 
 export function readingEntryId(text: TextEntry) {
@@ -34,16 +40,27 @@ export default function ReadingEntry({
   const { sections, complete } =
     opening ?? use(loadData<TextOpening>(openingDataPath(text.slug)));
   const contentTerms = field === "title" ? [] : terms;
-  const openingMatches = sections.some((section) =>
-    section.blocks.some((block) =>
-      containsTerms(blockLine(block), contentTerms),
-    ),
+  const openingLines = sections.flatMap((section) =>
+    section.blocks.map(blockLine),
   );
-  const passage = usePassage(
+  const openingMatches = openingLines.some((line) =>
+    containsTerms(line, contentTerms),
+  );
+  const [clip, clipRef] = useLineClip(
+    `${text.slug}\n${contentTerms.join(" ")}`,
+  );
+  const pagePassage = usePassage(
     text.slug,
     openingMatches ? undefined : page,
     contentTerms,
   );
+  const passage = openingMatches
+    ? clip?.matchHidden
+      ? snippetSegments(openingLines, contentTerms)
+      : undefined
+    : pagePassage;
+  const omitted =
+    passage !== undefined || !complete || clip?.height !== undefined;
   const titleId = `${readingEntryId(text)}-title`;
 
   return (
@@ -67,20 +84,26 @@ export default function ReadingEntry({
             <Highlighted segments={passage} />
           </p>
         ) : (
-          <TextBody
-            textType={text.type}
-            sections={sections}
-            headingLevel={3}
-            renderText={
-              openingMatches
-                ? (value) => (
-                    <Highlighted segments={highlight(value, contentTerms)} />
-                  )
-                : undefined
-            }
-          />
+          <div
+            ref={clipRef}
+            className="entry-body"
+            style={clip && { maxHeight: clip.height ?? "none" }}
+          >
+            <TextBody
+              textType={text.type}
+              sections={sections}
+              headingLevel={3}
+              renderText={
+                openingMatches
+                  ? (value) => (
+                      <Highlighted segments={highlight(value, contentTerms)} />
+                    )
+                  : undefined
+              }
+            />
+          </div>
         )}
-        {(passage || !complete) && (
+        {omitted && (
           <p className="entry-continue">
             <Link className="text-link" to={textPath(text.slug)}>
               {t("collection.continue")}

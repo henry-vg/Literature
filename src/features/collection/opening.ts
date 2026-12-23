@@ -1,85 +1,46 @@
+import { layout } from "../../theme";
 import type { Block, LiteraryText } from "../texts/literaryText";
-import { fullText, type PageSection } from "../texts/pagination";
+import type { PageSection } from "../texts/pagination";
 
 export type TextOpening = { sections: PageSection[]; complete: boolean };
 
-export const openingCharacters = 1000;
-export const openingVerses = 16;
-const wholeTextShare = 1.25;
-const naturalEndShare = 0.5;
-const sentenceEnd = /[.!?…]+["'”’»)\]]*(?=\s+["'“‘«(—–-]?[\p{Lu}\p{N}])/gu;
-const verseSentenceEnd = /[.!?…]+["'”’»)\]]*$/u;
+export const feedLines = Number(layout.feedLines);
+export const widestLineLength = 3 * Number(layout.textSizesPerLine);
 
 export function textOpening(text: LiteraryText): TextOpening {
-  const totalShare = text.sections
-    .flatMap((section) => section.blocks)
-    .reduce((total, block) => total + openingShare(block), 0);
-  if (totalShare <= wholeTextShare) {
-    return { sections: fullText(text), complete: true };
-  }
-
   const sections: PageSection[] = [];
-  let share = 0;
+  let lines = 0;
   for (const [index, section] of text.sections.entries()) {
     for (const block of section.blocks) {
-      const blockShare = openingShare(block);
-      if (share + blockShare > 1) {
-        if (share < naturalEndShare) {
-          appendBlock(
-            sections,
-            index,
-            section.title,
-            cutBlock(block, 1 - share),
-          );
-        }
+      if (lines >= feedLines) return { sections, complete: false };
+
+      const blockLines = fewestLines(block);
+      if (lines + blockLines > feedLines) {
+        const cut = cutBlock(block, feedLines - lines);
+        appendBlock(sections, index, section.title, cut);
         return { sections, complete: false };
       }
       appendBlock(sections, index, section.title, block);
-      share += blockShare;
+      lines += blockLines;
     }
   }
-  return { sections, complete: false };
+  return { sections, complete: true };
 }
 
-function openingShare(block: Block) {
+function fewestLines(block: Block) {
   return block.kind === "paragraph"
-    ? block.text.length / openingCharacters
-    : block.verses.length / openingVerses;
+    ? Math.ceil(block.text.length / widestLineLength)
+    : block.verses.length;
 }
 
-function cutBlock(block: Block, share: number): Block {
-  return block.kind === "paragraph"
-    ? {
-        kind: "paragraph",
-        text: cutParagraph(block.text, Math.floor(share * openingCharacters)),
-      }
-    : {
-        kind: "stanza",
-        verses: cutStanza(block.verses, Math.floor(share * openingVerses)),
-      };
-}
-
-function cutStanza(verses: string[], count: number) {
-  for (let end = count; end >= count / 2; end--) {
-    if (verseSentenceEnd.test(verses[end - 1].trimEnd())) {
-      return verses.slice(0, end);
-    }
+function cutBlock(block: Block, lines: number): Block {
+  if (block.kind === "stanza") {
+    return { kind: "stanza", verses: block.verses.slice(0, lines) };
   }
-  return verses.slice(0, count);
-}
-
-function cutParagraph(text: string, length: number) {
-  let end = 0;
-  for (const match of text.matchAll(sentenceEnd)) {
-    const position = match.index + match[0].length;
-    if (position > length) break;
-    end = position;
-  }
-  if (end >= length / 2) return text.slice(0, end);
-
-  const space = text.lastIndexOf(" ", length);
-  const words = text.slice(0, space > 0 ? space : length);
-  return `${words.replace(/[\s,;:/—–-]+$/, "")}…`;
+  const length = lines * widestLineLength;
+  const space = block.text.lastIndexOf(" ", length);
+  const words = block.text.slice(0, space > 0 ? space : length);
+  return { kind: "paragraph", text: `${words}…` };
 }
 
 function appendBlock(

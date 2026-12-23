@@ -16,6 +16,10 @@ globalThis.IntersectionObserver ??= class {
   observe() {}
   disconnect() {}
 } as unknown as typeof IntersectionObserver;
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  disconnect() {}
+} as unknown as typeof ResizeObserver;
 
 globalThis.fetch = async (input) => {
   const url = new URL(String(input), "http://localhost");

@@ -10,7 +10,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderRoute } from "../../renderRoute";
 import type { EntryLocationState } from "../../useEntryState";
 import { loadCollection } from "../texts/collection.server";
-import { openingCharacters } from "./opening";
 import { sortTexts } from "./ordering";
 
 type Router = ReturnType<typeof createMemoryRouter>;
@@ -174,46 +173,26 @@ describe("CollectionPage", () => {
       expect(within(parts).getByRole("separator")).toBeTruthy();
     });
 
-    it("shows only the opening of longer texts, paginated or not", async () => {
+    it("shows only the opening of longer texts", async () => {
       await renderCollection("/");
 
-      const paginated = screen.getByRole("article", {
+      const article = screen.getByRole("article", {
         name: "Malesuada cursus",
       });
       expect(
-        within(paginated).getByRole("heading", { level: 3, name: "I. Porta" }),
+        within(article).getByRole("heading", { level: 3, name: "I. Porta" }),
       ).toBeTruthy();
-      expect(within(paginated).getByText(/\bignibus\b/)).toBeTruthy();
-      expect(within(paginated).queryByText(/\bitinera\b/)).toBeNull();
+      expect(within(article).getByText(/\bignibus\b/)).toBeTruthy();
+      expect(within(article).queryByText(/\bviatoribus\b/)).toBeNull();
       expect(
-        within(paginated)
+        article.querySelector(".text-body p:last-child")!.textContent,
+      ).toMatch(/…$/);
+      expect(
+        within(article)
           .getByRole("link", { name: "Continuar a leitura" })
           .getAttribute("href"),
       ).toBe("/textos/malesuada-cursus");
-      expect(within(paginated).getByText("30 min de leitura")).toBeTruthy();
-
-      const single = screen.getByRole("article", { name: "Lectus integer" });
-      expect(single.querySelectorAll(".text-body p")).toHaveLength(2);
-      expect(within(single).queryByText(/^Duis amet ornare/)).toBeNull();
-      expect(
-        within(single).getByRole("link", { name: "Continuar a leitura" }),
-      ).toBeTruthy();
-    });
-
-    it("cuts a long first paragraph at the end of a sentence", async () => {
-      await renderCollection("/?ano=2009");
-
-      const article = await screen.findByRole("article", {
-        name: "Semper ligula",
-      });
-      const [paragraph] = within(article).getAllByText(/^Lorem ipsum/);
-      expect(paragraph.textContent!.length).toBeLessThanOrEqual(
-        openingCharacters,
-      );
-      expect(paragraph.textContent).toMatch(/\.$/);
-      expect(
-        within(article).getByRole("link", { name: "Continuar a leitura" }),
-      ).toBeTruthy();
+      expect(within(article).getByText("30 min de leitura")).toBeTruthy();
     });
 
     it("highlights the matches within the opening", async () => {
@@ -233,13 +212,13 @@ describe("CollectionPage", () => {
     it("shows the passage of a match beyond the opening", async () => {
       await renderCollection("/");
 
-      await search("itinera");
+      await search("viatoribus");
 
       await waitFor(() => expect(feedTitles()).toEqual(["Malesuada cursus"]));
       const article = screen.getByRole("article", { name: "Malesuada cursus" });
-      await waitFor(() => expect(marks(article)).toEqual(["itinera"]));
-      expect(article.querySelector("mark")!.parentElement!.textContent).toMatch(
-        /^…/,
+      await waitFor(() => expect(marks(article)).toEqual(["viatoribus"]));
+      expect(article.querySelector("mark")!.parentElement!.className).toBe(
+        "entry-passage",
       );
       expect(within(article).queryByRole("heading", { level: 3 })).toBeNull();
       expect(

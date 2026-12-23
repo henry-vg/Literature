@@ -78,7 +78,7 @@ Para criar um tipo, acrescente seu identificador ao `enum` de `type` no schema e
 
 Um texto com mais de 4.000 palavras é dividido em páginas de cerca de 2.500 palavras. Quando possível, um capítulo começa em página nova.
 
-Na Leitura, um texto curto aparece inteiro. Os demais mostram a abertura, de cerca de 1.000 caracteres de prosa ou 16 versos, encerrada no fim de um parágrafo, de uma estrofe ou de uma frase, seguida de **Continuar a leitura** e do tempo de leitura. A abertura não depende da paginação.
+Na Leitura, cada texto ocupa no máximo a altura de 24 linhas do corpo, contando o espaço de parágrafos, estrofes, títulos de capítulo e separadores. O texto que cabe aparece inteiro. O que passa termina na última linha inteira dentro desse espaço, sem partir um verso, seguido de **Continuar a leitura** e do tempo de leitura. O corte acompanha a largura da tela e não depende da paginação. O limite fica em `feedLines`, no `layout` de [`src/theme.ts`](src/theme.ts). No Índice, cada texto traz a data, o tipo e o tempo de leitura.
 
 ## Páginas e endereços
 

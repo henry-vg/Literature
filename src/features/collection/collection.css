@@ -237,8 +237,15 @@
   padding-top: 1.25rem;
 }
 
-.feed .text-body {
+.entry-body {
+  max-height: calc(var(--mui-layout-feedLines) * 1lh);
+  overflow: visible clip;
+  font-size: var(--text-size);
   line-height: 1.65;
+}
+
+.entry-body .text-body {
+  line-height: inherit;
 }
 
 .entry-title {
