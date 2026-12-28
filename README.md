@@ -26,6 +26,8 @@ O servidor usa o acervo de `content/texts/` por padrão. Abra o endereço inform
 | `npm run build`        | Valida os textos e gera o site estático em `build/client/`.                |
 | `npm run preview`      | Serve localmente o último build de `build/client/`.                        |
 
+O [Makefile](Makefile) oferece atalhos para os mesmos comandos. Execute `make` para listar os alvos. `make dev-fixtures` usa os textos de teste, e `make check` roda tipos, lint, checagem de formatação e Vitest. Para os testes de navegador, use `make install-browser` na primeira vez e depois `make test-e2e`.
+
 ## Textos
 
 Cada texto é um arquivo JSON em [`content/texts/`](content/texts/). O campo `slug` define o endereço: `"slug": "sobre-o-tempo"` publica o texto em `/texts/sobre-o-tempo`. O nome do arquivo não aparece no site, mas convém repetir o slug para encontrar o texto com facilidade.
