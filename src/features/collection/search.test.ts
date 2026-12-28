@@ -1,14 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { parseText } from "../texts/collection.server";
-import { textEntry } from "../texts/literaryText";
-import { blockLine } from "../texts/textSummary";
+import { blockText, textEntry } from "../texts/literaryText";
 import {
   filterTexts,
   highlight,
-  searchTerms,
-  shardKey,
+  normalizeQuery,
+  phrasePattern,
+  searchTexts,
   snippetSegments,
-  words,
   type SearchFilters,
   type Segment,
 } from "./search";
@@ -33,7 +32,16 @@ const afternoon = parseText("tarde.json", {
 });
 
 const texts = [silence, afternoon].map(textEntry);
-const silenceLines = silence.sections[0].blocks.map(blockLine);
+const content = Object.fromEntries(
+  [silence, afternoon].map(({ slug, sections }) => [
+    slug,
+    sections.flatMap(({ blocks }) => blocks.map(blockText)).join("\n"),
+  ]),
+);
+
+function phrase(query: string) {
+  return phrasePattern(normalizeQuery(query));
+}
 
 function marked(segments: Segment[] = []) {
   return segments.filter((segment) => segment.match).map(({ text }) => text);
@@ -43,36 +51,34 @@ function joined(segments: Segment[] = []) {
   return segments.map(({ text }) => text).join("");
 }
 
-describe("words", () => {
-  it("splits folded words and skips single characters", () => {
-    expect(words("Pé-de-moleque, a CASA! 1984")).toEqual([
-      "pe",
-      "de",
-      "moleque",
-      "casa",
-      "1984",
-    ]);
-  });
-});
-
-describe("searchTerms", () => {
-  it("keeps each searchable word of the query once", () => {
-    expect(searchTerms("  Silêncio   CASA casa a ")).toEqual([
-      "silencio",
-      "casa",
-    ]);
-    expect(searchTerms("   ")).toEqual([]);
-  });
-});
-
-describe("shardKey", () => {
-  it("takes the first two characters of a word", () => {
-    expect(shardKey("coracao")).toBe("co");
-    expect(shardKey("1984")).toBe("19");
+describe("searchTexts", () => {
+  it("requires the entire phrase in one selected field", () => {
+    expect([
+      ...searchTexts(texts, content, phrase("A casa"), "all").keys(),
+    ]).toEqual(["silencio"]);
+    expect(searchTexts(texts, content, phrase("A casa"), "title").size).toBe(0);
+    expect(
+      searchTexts(texts, content, phrase("do silencio"), "title").has(
+        "silencio",
+      ),
+    ).toBe(true);
+    expect(
+      searchTexts(texts, content, phrase("do silencio"), "content").size,
+    ).toBe(0);
+    expect(
+      searchTexts(texts, content, phrase("silencio a casa"), "all").size,
+    ).toBe(0);
   });
 
-  it("replaces characters that do not fit a file name", () => {
-    expect(shardKey("ørken")).toBe("_r");
+  it("finds a phrase continuing onto the next verse", () => {
+    const matches = searchTexts(
+      texts,
+      content,
+      phrase("desfaz nos contornos"),
+      "content",
+    );
+
+    expect(marked(matches.get("tarde"))).toEqual(["desfaz\nnos contornos"]);
   });
 });
 
@@ -86,15 +92,17 @@ describe("filterTexts", () => {
   });
 
   it("keeps only the texts found by the search", () => {
-    expect(slugs({ matches: new Map([["tarde", 1]]) })).toEqual(["tarde"]);
+    expect(slugs({ matches: new Map([["tarde", undefined]]) })).toEqual([
+      "tarde",
+    ]);
     expect(slugs({ matches: new Map() })).toEqual([]);
   });
 
   it("filters by publication year", () => {
     expect(slugs({ year: 2025 })).toEqual(["tarde"]);
-    expect(slugs({ year: 2025, matches: new Map([["silencio", 1]]) })).toEqual(
-      [],
-    );
+    expect(
+      slugs({ year: 2025, matches: new Map([["silencio", undefined]]) }),
+    ).toEqual([]);
   });
 
   it("filters by text type", () => {
@@ -104,32 +112,43 @@ describe("filterTexts", () => {
 });
 
 describe("highlight", () => {
-  it("marks the beginning of matching words in the original text", () => {
-    const segments = highlight("A arquitetura do Silêncio", [
-      "silencio",
-      "arq",
+  it("marks only the complete phrase, preserving case and accents", () => {
+    const value = "De longe, quem sabe de QUEM há de falar?";
+    const segments = highlight(value, phrase("  DE   quem ha "));
+
+    expect(joined(segments)).toBe(value);
+    expect(marked(segments)).toEqual(["de QUEM há"]);
+  });
+
+  it.each(["quem de há", "de longe quem há", "de quem havia", "desde quem há"])(
+    "ignores words that do not form the exact phrase in %s",
+    (value) =>
+      expect(marked(highlight(value, phrase("de quem há")))).toEqual([]),
+  );
+
+  it("keeps single-letter and repeated words in the phrase", () => {
+    expect(
+      marked(highlight("Era a casa que a casa ouviu.", phrase("a casa"))),
+    ).toEqual(["a casa", "a casa"]);
+    expect(
+      marked(highlight("A casa é a casa.", phrase("casa é a casa"))),
+    ).toEqual(["casa é a casa"]);
+  });
+
+  it("matches punctuation literally", () => {
+    expect(marked(highlight("E agora? E agora!", phrase("e agora?")))).toEqual([
+      "E agora?",
     ]);
-
-    expect(joined(segments)).toBe("A arquitetura do Silêncio");
-    expect(marked(segments)).toEqual(["arq", "Silêncio"]);
-  });
-
-  it("ignores terms in the middle of a word", () => {
-    expect(marked(highlight("tardes", ["arde"]))).toEqual([]);
-  });
-
-  it("merges overlapping matches", () => {
-    expect(marked(highlight("tardes", ["tard", "tarde"]))).toEqual(["tarde"]);
   });
 
   it("keeps combining marks inside the match", () => {
-    expect(marked(highlight("Sile\u0302ncio", ["silencio"]))).toEqual([
+    expect(marked(highlight("Sile\u0302ncio", phrase("silencio")))).toEqual([
       "Sile\u0302ncio",
     ]);
   });
 
   it("returns the whole text when nothing matches", () => {
-    expect(highlight("Tarde", ["noite"])).toEqual([
+    expect(highlight("Tarde", phrase("noite"))).toEqual([
       { text: "Tarde", match: false },
     ]);
   });
@@ -137,22 +156,25 @@ describe("highlight", () => {
 
 describe("snippetSegments", () => {
   it("shows the passage around the first match", () => {
-    const segments = snippetSegments(silenceLines, ["coracao"]);
+    const segments = snippetSegments(
+      content.silencio,
+      phrase("coracao antigo"),
+    );
 
     expect(joined(segments)).toMatch(
       /^….*CORAÇÃO antigo, e o resto era espera\.$/,
     );
-    expect(marked(segments)).toEqual(["CORAÇÃO"]);
+    expect(marked(segments)).toEqual(["CORAÇÃO antigo"]);
   });
 
-  it("highlights every term in the chosen line", () => {
-    const segments = snippetSegments(silenceLines, ["pe", "casa"]);
+  it("keeps a long match intact in the passage", () => {
+    const value = `${"Havia poeira nos cômodos. ".repeat(10)}Ali morava um coração antigo`;
+    const segments = snippetSegments(`O dia nasceu. ${value}.`, phrase(value));
 
-    expect(joined(segments)).toBe("A casa permanecia de pé.");
-    expect(marked(segments)).toEqual(["casa", "pe", "pé"]);
+    expect(marked(segments)).toEqual([value]);
   });
 
   it("finds nothing when no line matches", () => {
-    expect(snippetSegments(silenceLines, ["janela"])).toBeUndefined();
+    expect(snippetSegments(content.silencio, phrase("janela"))).toBeUndefined();
   });
 });

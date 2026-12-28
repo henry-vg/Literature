@@ -1,19 +1,12 @@
 import type { Config } from "@react-router/dev/config";
 import { copyFile } from "node:fs/promises";
 import { join } from "node:path";
-import { searchIndexFields } from "./src/features/collection/search";
-import { buildSearchIndex } from "./src/features/collection/searchIndex.server";
 import {
   contentDirectory,
   readCollection,
 } from "./src/features/texts/collection.server";
 import { paginate } from "./src/features/texts/pagination";
-import {
-  openingDataPath,
-  searchDataPath,
-  textDataPath,
-  textPath,
-} from "./src/paths";
+import { openingDataPath, searchDataPath, textPath } from "./src/paths";
 
 export default {
   appDirectory: "src",
@@ -30,20 +23,12 @@ export default {
     concurrency: 8,
     async paths() {
       const { texts } = await readCollection(contentDirectory);
-      const searchIndex = buildSearchIndex(texts);
       return [
         "/",
+        searchDataPath,
         ...texts.map((text) => openingDataPath(text.slug)),
         ...texts.flatMap((text) =>
-          paginate(text).flatMap((_, index) => [
-            textPath(text.slug, index + 1),
-            textDataPath(text.slug, index + 1),
-          ]),
-        ),
-        ...searchIndexFields.flatMap((field) =>
-          [...searchIndex[field].keys()].map((key) =>
-            searchDataPath(field, key),
-          ),
+          paginate(text).map((_, index) => textPath(text.slug, index + 1)),
         ),
       ];
     },

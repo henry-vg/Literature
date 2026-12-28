@@ -7,17 +7,10 @@ import { loadData } from "../../staticData";
 import { readingMinutes, type TextEntry } from "../texts/literaryText";
 import TextBody from "../texts/TextBody";
 import TextMeta from "../texts/TextMeta";
-import { blockLine } from "../texts/textSummary";
 import Highlighted from "./Highlighted";
 import type { TextOpening } from "./opening";
-import {
-  containsTerms,
-  highlight,
-  snippetSegments,
-  type SearchField,
-} from "./search";
+import { containsPhrase, highlight, type Segment } from "./search";
 import { useLineClip } from "./useLineClip";
-import { usePassage } from "./usePassage";
 
 export function readingEntryId(text: TextEntry) {
   return `text-${text.slug}`;
@@ -26,41 +19,35 @@ export function readingEntryId(text: TextEntry) {
 export default function ReadingEntry({
   text,
   opening,
-  terms,
-  field,
-  page,
+  phrase,
+  highlightTitle,
+  passage,
 }: {
   text: TextEntry;
   opening?: TextOpening;
-  terms: string[];
-  field: SearchField;
-  page?: number;
+  phrase?: RegExp;
+  highlightTitle: boolean;
+  passage?: Segment[];
 }) {
   const { t } = useTranslation();
   const { sections, complete } =
     opening ?? use(loadData<TextOpening>(openingDataPath(text.slug)));
-  const contentTerms = field === "title" ? [] : terms;
-  const openingLines = sections.flatMap((section) =>
-    section.blocks.map(blockLine),
-  );
-  const openingMatches = openingLines.some((line) =>
-    containsTerms(line, contentTerms),
-  );
+  const openingMatches =
+    phrase !== undefined &&
+    passage !== undefined &&
+    sections.some(({ blocks }) =>
+      blocks.some((block) =>
+        (block.kind === "paragraph" ? [block.text] : block.verses).some(
+          (line) => containsPhrase(line, phrase),
+        ),
+      ),
+    );
   const [clip, clipRef] = useLineClip(
-    `${text.slug}\n${contentTerms.join(" ")}`,
+    `${text.slug}\n${openingMatches ? phrase.source : ""}`,
   );
-  const pagePassage = usePassage(
-    text.slug,
-    openingMatches ? undefined : page,
-    contentTerms,
-  );
-  const passage = openingMatches
-    ? clip?.matchHidden
-      ? snippetSegments(openingLines, contentTerms)
-      : undefined
-    : pagePassage;
-  const omitted =
-    passage !== undefined || !complete || clip?.height !== undefined;
+  const showPassage =
+    passage !== undefined && (!openingMatches || clip?.matchHidden);
+  const omitted = showPassage || !complete || clip?.height !== undefined;
   const titleId = `${readingEntryId(text)}-title`;
 
   return (
@@ -75,11 +62,14 @@ export default function ReadingEntry({
         <h2 id={titleId} className="entry-title">
           <Link to={textPath(text.slug)}>
             <Highlighted
-              segments={highlight(text.title, field === "content" ? [] : terms)}
+              segments={highlight(
+                text.title,
+                highlightTitle ? phrase : undefined,
+              )}
             />
           </Link>
         </h2>
-        {passage ? (
+        {showPassage ? (
           <p className="entry-passage">
             <Highlighted segments={passage} />
           </p>
@@ -97,9 +87,7 @@ export default function ReadingEntry({
                 renderText={
                   openingMatches
                     ? (value) => (
-                        <Highlighted
-                          segments={highlight(value, contentTerms)}
-                        />
+                        <Highlighted segments={highlight(value, phrase)} />
                       )
                     : undefined
                 }

@@ -5,8 +5,7 @@ import { textPath } from "../../paths";
 import { readingMinutes, type TextEntry } from "../texts/literaryText";
 import TextMeta from "../texts/TextMeta";
 import Highlighted from "./Highlighted";
-import { highlight, type SearchField } from "./search";
-import { usePassage } from "./usePassage";
+import { highlight, type Segment } from "./search";
 
 export type IndexText = TextEntry & { summary: string };
 
@@ -16,18 +15,14 @@ export function indexEntryId(text: TextEntry) {
 
 export default function IndexEntry({
   text,
-  terms,
-  field,
-  page,
+  titlePhrase,
+  passage,
 }: {
   text: IndexText;
-  terms: string[];
-  field: SearchField;
-  page?: number;
+  titlePhrase?: RegExp;
+  passage?: Segment[];
 }) {
   const { t } = useTranslation();
-  const contentTerms = field === "title" ? [] : terms;
-  const passage = usePassage(text.slug, page, contentTerms);
 
   return (
     <li className="index-entry">
@@ -37,15 +32,11 @@ export default function IndexEntry({
       <div className="index-entry-main">
         <h2 className="index-entry-title">
           <Link id={indexEntryId(text)} to={textPath(text.slug)}>
-            <Highlighted
-              segments={highlight(text.title, field === "content" ? [] : terms)}
-            />
+            <Highlighted segments={highlight(text.title, titlePhrase)} />
           </Link>
         </h2>
         <p className="index-excerpt">
-          <Highlighted
-            segments={passage ?? highlight(text.summary, contentTerms)}
-          />
+          {passage ? <Highlighted segments={passage} /> : text.summary}
         </p>
       </div>
       <ArrowOutIcon className="index-arrow" />

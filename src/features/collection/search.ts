@@ -4,34 +4,48 @@ import { clipLine } from "../texts/textSummary";
 export const searchFields = ["all", "title", "content"] as const;
 export type SearchField = (typeof searchFields)[number];
 
-export const searchIndexFields = ["title", "content"] as const;
-export type SearchIndexField = (typeof searchIndexFields)[number];
-
-export type SearchShard = Record<string, number[]>;
+export type Segment = { text: string; match: boolean };
+export type SearchContent = Record<string, string>;
+export type SearchMatches = ReadonlyMap<string, Segment[] | undefined>;
 
 export type SearchFilters = {
-  matches?: ReadonlyMap<string, number | undefined>;
+  matches?: SearchMatches;
   year?: number;
   type?: string;
 };
 
-export type Segment = { text: string; match: boolean };
+const snippetLead = 32;
+const wordCharacter = "[\\p{L}\\p{N}]";
 
-const minWordLength = 2;
-const snippetLead = 50;
-
-export function words(value: string) {
-  return (foldText(value).match(/[\p{L}\p{N}]+/gu) ?? []).filter(
-    (word) => word.length >= minWordLength,
-  );
+export function normalizeQuery(query: string) {
+  return foldText(query).trim().replace(/\s+/gu, " ");
 }
 
-export function searchTerms(query: string) {
-  return [...new Set(words(query))];
+export function phrasePattern(query: string) {
+  const phrase = query
+    .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    .replaceAll(" ", "\\s+");
+  const start = /^[\p{L}\p{N}]/u.test(query) ? `(?<!${wordCharacter})` : "";
+  const end = /[\p{L}\p{N}]$/u.test(query) ? `(?!${wordCharacter})` : "";
+  return new RegExp(`${start}${phrase}${end}`, "u");
 }
 
-export function shardKey(word: string) {
-  return word.slice(0, 2).replace(/[^a-z0-9]/g, "_");
+export function searchTexts(
+  texts: readonly TextEntry[],
+  content: SearchContent | undefined,
+  phrase: RegExp,
+  field: SearchField,
+): SearchMatches {
+  const matches = new Map<string, Segment[] | undefined>();
+  for (const { slug, title } of texts) {
+    const body = field === "title" ? undefined : content?.[slug];
+    const passage =
+      body === undefined ? undefined : snippetSegments(body, phrase);
+    if (passage || (field !== "content" && containsPhrase(title, phrase))) {
+      matches.set(slug, passage);
+    }
+  }
+  return matches;
 }
 
 export function filterTexts<T extends TextEntry>(
@@ -46,20 +60,21 @@ export function filterTexts<T extends TextEntry>(
   );
 }
 
-export function containsTerms(value: string, terms: string[]) {
-  return matchRanges(value, terms).length > 0;
+export function containsPhrase(value: string, phrase: RegExp) {
+  return phrase.test(foldText(value));
 }
 
-export function highlight(value: string, terms: string[]): Segment[] {
-  const ranges = matchRanges(value, terms);
+export function highlight(value: string, phrase?: RegExp): Segment[] {
   const segments: Segment[] = [];
   let position = 0;
-  for (const [start, end] of ranges) {
-    if (start > position) {
-      segments.push({ text: value.slice(position, start), match: false });
+  if (phrase) {
+    for (const [start, end] of matchRanges(value, phrase)) {
+      if (start > position) {
+        segments.push({ text: value.slice(position, start), match: false });
+      }
+      segments.push({ text: value.slice(start, end), match: true });
+      position = end;
     }
-    segments.push({ text: value.slice(start, end), match: true });
-    position = end;
   }
   if (position < value.length) {
     segments.push({ text: value.slice(position), match: false });
@@ -67,55 +82,55 @@ export function highlight(value: string, terms: string[]): Segment[] {
   return segments;
 }
 
-export function snippetSegments(lines: string[], terms: string[]) {
-  for (const line of lines) {
-    const [firstMatch] = matchRanges(line, terms);
-    if (firstMatch) {
-      return highlight(
-        clipLine(line, Math.max(0, firstMatch[0] - snippetLead)),
-        terms,
-      );
-    }
-  }
+export function snippetSegments(
+  value: string,
+  phrase: RegExp,
+): Segment[] | undefined {
+  const [range] = matchRanges(value, phrase);
+  if (!range) return undefined;
+
+  const [start, end] = range;
+  const lineStart = value.lastIndexOf("\n", start - 1) + 1;
+  const lineEnd = value.indexOf("\n", end);
+  const prefix = value.slice(lineStart, start);
+  const suffix = value.slice(end, lineEnd === -1 ? undefined : lineEnd);
+  const lead = prefix.slice(-snippetLead);
+  const space = lead.indexOf(" ");
+  const before =
+    prefix.length > lead.length
+      ? `…${space === -1 ? "" : lead.slice(space + 1).trimStart()}`
+      : lead.trimStart();
+
+  return [
+    { text: before, match: false },
+    { text: value.slice(start, end), match: true },
+    { text: clipLine(suffix), match: false },
+  ];
 }
 
-function matchRanges(value: string, terms: string[]) {
-  if (terms.length === 0) return [];
+function* matchRanges(value: string, phrase: RegExp) {
+  const matches = foldText(value).matchAll(new RegExp(phrase, "gu"));
+  let match = matches.next();
+  if (match.done) return;
 
-  let folded = "";
+  // A folded character may correspond to several original code units.
   const starts: number[] = [];
   const ends: number[] = [];
   let offset = 0;
   for (const character of value) {
     const end = offset + character.length;
-    const foldedCharacter = foldText(character);
-    if (foldedCharacter === "" && ends.length > 0) ends[ends.length - 1] = end;
-    for (let unit = 0; unit < foldedCharacter.length; unit++) {
+    const length = foldText(character).length;
+    if (length === 0 && ends.length > 0) ends[ends.length - 1] = end;
+    for (let unit = 0; unit < length; unit++) {
       starts.push(offset);
       ends.push(end);
     }
-    folded += foldedCharacter;
     offset = end;
   }
 
-  const ranges: [number, number][] = [];
-  for (const { 0: word, index } of folded.matchAll(/[\p{L}\p{N}]+/gu)) {
-    for (const term of terms) {
-      if (word.startsWith(term)) {
-        ranges.push([starts[index], ends[index + term.length - 1]]);
-      }
-    }
+  while (!match.done) {
+    const { 0: text, index } = match.value;
+    yield [starts[index], ends[index + text.length - 1]] as const;
+    match = matches.next();
   }
-  ranges.sort((a, b) => a[0] - b[0]);
-
-  const merged: [number, number][] = [];
-  for (const range of ranges) {
-    const previous = merged.at(-1);
-    if (previous && range[0] <= previous[1]) {
-      previous[1] = Math.max(previous[1], range[1]);
-    } else {
-      merged.push([...range]);
-    }
-  }
-  return merged;
 }

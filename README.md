@@ -90,7 +90,7 @@ Na Leitura, cada texto ocupa no máximo a altura de 24 linhas do corpo, contando
 | `/texts/<nome>`          | Texto completo ou sua primeira página.                                                                                                                                                                                                      |
 | `/texts/<nome>/<página>` | Páginas seguintes de um texto longo, a partir da 2.                                                                                                                                                                                         |
 
-A busca encontra as palavras que começam pelos termos digitados, sem diferenciar acentos e maiúsculas. Todos os termos precisam aparecer, e os de uma só letra são ignorados. Trocar de visualização mantém a busca, os filtros e a ordem, inclusive a ordem aleatória, que só muda em **Sortear de novo**.
+A busca encontra a frase inteira, com palavras completas na ordem digitada, sem diferenciar acentos e maiúsculas. A frase pode aparecer em qualquer parte do corpo do texto, inclusive atravessando quebras de linha, ou no título, conforme os campos selecionados. Espaços consecutivos equivalem a um espaço, e a pontuação é literal. Trocar de visualização mantém a busca, os filtros e a ordem, inclusive a ordem aleatória, que só muda em **Sortear de novo**.
 
 ## Publicação
 

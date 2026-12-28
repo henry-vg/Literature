@@ -4,6 +4,8 @@ import { useLoaderData } from "react-router";
 import { language } from "../../i18n";
 import { useLoadingBar } from "../../LoadingBar";
 import PageMeta from "../../PageMeta";
+import { searchDataPath } from "../../paths";
+import { loadData } from "../../staticData";
 import { useProgressiveList } from "../../useProgressiveList";
 import { loadCollection } from "../texts/collection.server";
 import { textEntry, textYear } from "../texts/literaryText";
@@ -13,9 +15,13 @@ import IndexEntry, { indexEntryId, type IndexText } from "./IndexEntry";
 import { textOpening } from "./opening";
 import { sortTexts } from "./ordering";
 import ReadingEntry, { readingEntryId } from "./ReadingEntry";
-import { filterTexts, searchTerms } from "./search";
-import { searchIndex } from "./searchIndex.server";
-import { searchTexts } from "./textSearch";
+import {
+  filterTexts,
+  normalizeQuery,
+  phrasePattern,
+  searchTexts,
+  type SearchContent,
+} from "./search";
 import { useCollectionFilters } from "./useCollectionFilters";
 import "./collection.css";
 
@@ -25,7 +31,6 @@ const indexSummaryLength = 320;
 
 export async function loader() {
   const { texts } = await loadCollection();
-  const index = searchIndex(texts);
   const newest = sortTexts(texts, "newest", language);
   return {
     texts: texts.map((text): IndexText => ({
@@ -37,10 +42,6 @@ export async function loader() {
         .slice(0, readingBatchSize)
         .map((text) => [text.slug, textOpening(text)]),
     ),
-    shardKeys: {
-      title: [...index.title.keys()],
-      content: [...index.content.keys()],
-    },
   };
 }
 
@@ -50,7 +51,7 @@ export function shouldRevalidate() {
 
 export default function CollectionPage() {
   const { t, i18n } = useTranslation();
-  const { texts, openings, shardKeys } = useLoaderData<typeof loader>();
+  const { texts, openings } = useLoaderData<typeof loader>();
   const searchInput = useRef<HTMLInputElement>(null);
   const years = useMemo(
     () => [...new Set(texts.map(textYear))].sort((a, b) => b - a),
@@ -60,16 +61,18 @@ export default function CollectionPage() {
   const { view, field, year, type, order, seed, deferredQuery } = filters;
   const reading = view === "reading";
   const locale = i18n.resolvedLanguage;
-  const terms = useMemo(() => searchTerms(deferredQuery), [deferredQuery]);
-  const textMatches =
-    terms.length > 0 ? use(searchTexts(terms, field, shardKeys)) : undefined;
+  const query = normalizeQuery(deferredQuery);
+  const phrase = useMemo(
+    () => (query ? phrasePattern(query) : undefined),
+    [query],
+  );
+  const content =
+    phrase && field !== "title"
+      ? use(loadData<SearchContent>(searchDataPath))
+      : undefined;
   const matches = useMemo(
-    () =>
-      textMatches &&
-      new Map(
-        [...textMatches].map(([index, page]) => [texts[index].slug, page]),
-      ),
-    [textMatches, texts],
+    () => phrase && searchTexts(texts, content, phrase, field),
+    [texts, content, phrase, field],
   );
   const results = useMemo(
     () =>
@@ -83,7 +86,7 @@ export default function CollectionPage() {
   );
   const criteria = JSON.stringify([
     field,
-    terms,
+    query,
     type,
     year,
     order,
@@ -151,9 +154,9 @@ export default function CollectionPage() {
               key={text.slug}
               text={text}
               opening={openings[text.slug]}
-              terms={terms}
-              field={field}
-              page={matches?.get(text.slug)}
+              phrase={phrase}
+              highlightTitle={field !== "content"}
+              passage={matches?.get(text.slug)}
             />
           ))}
         </div>
@@ -163,9 +166,8 @@ export default function CollectionPage() {
             <IndexEntry
               key={text.slug}
               text={text}
-              terms={terms}
-              field={field}
-              page={matches?.get(text.slug)}
+              titlePhrase={field === "content" ? undefined : phrase}
+              passage={matches?.get(text.slug)}
             />
           ))}
         </ul>

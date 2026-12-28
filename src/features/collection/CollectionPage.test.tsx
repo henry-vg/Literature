@@ -281,19 +281,21 @@ describe("CollectionPage", () => {
         expect(screen.getByRole("status").textContent).toBe("1 texto"),
       );
       expect(indexTitles()).toEqual(["Aenean sidera"]);
-      expect(marks()).toEqual(["Aenean", "sidera"]);
+      expect(marks()).toEqual(["Aenean sidera"]);
       expect(new URLSearchParams(searchParams(router)).get("search")).toBe(
         "AÉNEAN sidera",
       );
     });
 
-    it("shows the passage where the content matches", async () => {
+    it("shows the phrase on a later page of the text", async () => {
       await renderCollection("/?view=index&field=content");
 
-      await search("itinera");
+      await search("peregrinatio massa vehicula");
 
       await waitFor(() => expect(indexTitles()).toEqual(["Malesuada cursus"]));
-      await waitFor(() => expect(marks()).toEqual(["itinera"]));
+      await waitFor(() =>
+        expect(marks()).toEqual(["peregrinatio massa vehicula"]),
+      );
       expect(
         document.querySelector("mark")!.parentElement!.textContent,
       ).toMatch(/^…/);

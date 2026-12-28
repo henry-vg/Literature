@@ -1,5 +1,6 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { searchDataPath } from "../../src/paths";
 
 function feedTitles(page: Page) {
   return page.getByRole("article").getByRole("heading", { level: 2 });
@@ -233,15 +234,20 @@ test("switches views keeping the search and filters after reloading", async ({
 
   await page
     .getByRole("searchbox", { name: "Buscar nos textos" })
-    .fill("caelestia");
+    .fill("silentia per pluviae");
+  await expect(page.getByText("Nenhum texto encontrado.")).toBeVisible();
+  await expect(page.locator("mark")).toHaveCount(0);
+
+  await page.getByRole("searchbox").fill("PLÚVIAE per silentia");
   await expect(page.getByRole("status")).toHaveText("1 texto");
-  await expect(page.locator("mark")).toHaveText(["caelestia"]);
+  await expect(page.locator("mark")).toHaveText(["pluviae per silentia"]);
 
   await views(page).getByRole("link", { name: "Leitura" }).click();
-  await expect(page).toHaveURL(/\/\?search=caelestia$/);
+  await expect(page).toHaveURL(/\/\?search=PL%C3%9AVIAE\+per\+silentia$/);
   await expect(page.getByRole("status")).toHaveText("1 texto");
   await expect(feedTitles(page)).toHaveText(["Cras caelestia"]);
-  await expect(page.getByRole("searchbox")).toHaveValue("caelestia");
+  await expect(page.locator("mark")).toHaveText(["pluviae per silentia"]);
+  await expect(page.getByRole("searchbox")).toHaveValue("PLÚVIAE per silentia");
 
   await views(page).getByRole("link", { name: "Índice" }).click();
   await page.getByRole("searchbox").fill("");
@@ -298,7 +304,7 @@ test("keeps the loading bar at the top while scrolling during a search", async (
   const delayed = new Promise<void>((resolve) => {
     release = resolve;
   });
-  await page.route("**/data/search/**", async (route) => {
+  await page.route(`**${searchDataPath}`, async (route) => {
     await delayed;
     await route.continue();
   });
