@@ -18,7 +18,6 @@ import ReadingEntry, { readingEntryId } from "./ReadingEntry";
 import {
   filterTexts,
   normalizeQuery,
-  phrasePattern,
   searchTexts,
   type SearchContent,
 } from "./search";
@@ -62,27 +61,22 @@ export default function CollectionPage() {
   const reading = view === "reading";
   const locale = i18n.resolvedLanguage;
   const query = normalizeQuery(deferredQuery);
-  const phrase = useMemo(
-    () => (query ? phrasePattern(query) : undefined),
-    [query],
+  const candidates = useMemo(
+    () => filterTexts(texts, { year, type }),
+    [texts, year, type],
   );
   const content =
-    phrase && field !== "title"
+    query && field !== "title"
       ? use(loadData<SearchContent>(searchDataPath))
       : undefined;
-  const matches = useMemo(
-    () => phrase && searchTexts(texts, content, phrase, field),
-    [texts, content, phrase, field],
+  const search = useMemo(
+    () => (query ? searchTexts(candidates, content, query, field) : undefined),
+    [candidates, content, query, field],
   );
+  const { pattern: phrase, matches } = search ?? {};
   const results = useMemo(
-    () =>
-      sortTexts(
-        filterTexts(texts, { matches, year, type }),
-        order,
-        locale,
-        seed,
-      ),
-    [texts, matches, year, type, order, locale, seed],
+    () => sortTexts(filterTexts(candidates, { matches }), order, locale, seed),
+    [candidates, matches, order, locale, seed],
   );
   const criteria = JSON.stringify([
     field,

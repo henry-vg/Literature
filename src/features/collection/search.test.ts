@@ -5,9 +5,10 @@ import {
   filterTexts,
   highlight,
   normalizeQuery,
-  phrasePattern,
+  searchPattern,
   searchTexts,
   snippetSegments,
+  type SearchField,
   type SearchFilters,
   type Segment,
 } from "./search";
@@ -40,7 +41,7 @@ const content = Object.fromEntries(
 );
 
 function phrase(query: string) {
-  return phrasePattern(normalizeQuery(query));
+  return searchPattern(normalizeQuery(query));
 }
 
 function marked(segments: Segment[] = []) {
@@ -52,33 +53,63 @@ function joined(segments: Segment[] = []) {
 }
 
 describe("searchTexts", () => {
+  function search(query: string, field: SearchField) {
+    return searchTexts(texts, content, normalizeQuery(query), field).matches;
+  }
+
   it("requires the entire phrase in one selected field", () => {
-    expect([
-      ...searchTexts(texts, content, phrase("A casa"), "all").keys(),
-    ]).toEqual(["silencio"]);
-    expect(searchTexts(texts, content, phrase("A casa"), "title").size).toBe(0);
-    expect(
-      searchTexts(texts, content, phrase("do silencio"), "title").has(
-        "silencio",
-      ),
-    ).toBe(true);
-    expect(
-      searchTexts(texts, content, phrase("do silencio"), "content").size,
-    ).toBe(0);
-    expect(
-      searchTexts(texts, content, phrase("silencio a casa"), "all").size,
-    ).toBe(0);
+    expect([...search("A casa", "all").keys()]).toEqual(["silencio"]);
+    expect(search("A casa", "title").size).toBe(0);
+    expect(search("do silencio", "title").has("silencio")).toBe(true);
+    expect(search("do silencio", "content").size).toBe(0);
+    expect(search("silencio a casa", "all").size).toBe(0);
   });
 
   it("finds a phrase continuing onto the next verse", () => {
-    const matches = searchTexts(
-      texts,
-      content,
-      phrase("desfaz nos contornos"),
-      "content",
-    );
+    const matches = search("desfaz nos contornos", "content");
 
     expect(marked(matches.get("tarde"))).toEqual(["desfaz\nnos contornos"]);
+  });
+
+  it("completes a single word from its beginning and marks the whole word", () => {
+    const matches = searchTexts(
+      texts,
+      { silencio: "Havia Esperança depois do desespero." },
+      normalizeQuery("ÉSPER"),
+      "content",
+    ).matches;
+
+    expect(marked(matches.get("silencio"))).toEqual(["Esperança"]);
+  });
+
+  it("keeps exact results when both an exact phrase and a completion exist", () => {
+    const matches = searchTexts(
+      texts,
+      { silencio: "De quem há.", tarde: "De quem havia." },
+      normalizeQuery("de quem ha"),
+      "content",
+    ).matches;
+
+    expect([...matches.keys()]).toEqual(["silencio"]);
+    expect(marked(matches.get("silencio"))).toEqual(["De quem há"]);
+  });
+
+  it("completes the last word of a contiguous phrase when no exact phrase exists", () => {
+    expect(marked(search("coracao ant", "content").get("silencio"))).toEqual([
+      "CORAÇÃO antigo",
+    ]);
+    expect(search("antigo cora", "content").size).toBe(0);
+  });
+
+  it.each(['"coracao ant"', "“coracao ant”"])(
+    "requires an exact match inside quotes in %s",
+    (query) => expect(search(query, "content").size).toBe(0),
+  );
+
+  it("finds a quoted phrase without including the quotation marks", () => {
+    expect(
+      marked(search('"coracao antigo"', "content").get("silencio")),
+    ).toEqual(["CORAÇÃO antigo"]);
   });
 });
 

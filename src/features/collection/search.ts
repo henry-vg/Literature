@@ -21,16 +21,47 @@ export function normalizeQuery(query: string) {
   return foldText(query).trim().replace(/\s+/gu, " ");
 }
 
-export function phrasePattern(query: string) {
+export function searchPattern(query: string, completeLastWord = false) {
   const phrase = query
     .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
     .replaceAll(" ", "\\s+");
   const start = /^[\p{L}\p{N}]/u.test(query) ? `(?<!${wordCharacter})` : "";
-  const end = /[\p{L}\p{N}]$/u.test(query) ? `(?!${wordCharacter})` : "";
+  const end = /[\p{L}\p{N}]$/u.test(query)
+    ? completeLastWord
+      ? `${wordCharacter}*`
+      : `(?!${wordCharacter})`
+    : "";
   return new RegExp(`${start}${phrase}${end}`, "u");
 }
 
 export function searchTexts(
+  texts: readonly TextEntry[],
+  content: SearchContent | undefined,
+  query: string,
+  field: SearchField,
+) {
+  const quoted = /^(?:"(.+)"|“(.+)”)$/u.exec(query);
+  const literal = (quoted?.[1] ?? quoted?.[2])?.trim();
+  const singleWord = /^[\p{L}\p{N}]+$/u.test(query);
+  const pattern = searchPattern(literal || query, singleWord);
+  const matches = findMatches(texts, content, pattern, field);
+  if (
+    quoted ||
+    singleWord ||
+    matches.size > 0 ||
+    !/[\p{L}\p{N}]$/u.test(query)
+  ) {
+    return { pattern, matches };
+  }
+
+  const completion = searchPattern(query, true);
+  return {
+    pattern: completion,
+    matches: findMatches(texts, content, completion, field),
+  };
+}
+
+function findMatches(
   texts: readonly TextEntry[],
   content: SearchContent | undefined,
   phrase: RegExp,

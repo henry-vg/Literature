@@ -238,6 +238,10 @@ test("switches views keeping the search and filters after reloading", async ({
   await expect(page.getByText("Nenhum texto encontrado.")).toBeVisible();
   await expect(page.locator("mark")).toHaveCount(0);
 
+  await page.getByRole("searchbox").fill("PLÚVIAE per sile");
+  await expect(page.getByRole("status")).toHaveText("1 texto");
+  await expect(page.locator("mark")).toHaveText(["pluviae per silentia"]);
+
   await page.getByRole("searchbox").fill("PLÚVIAE per silentia");
   await expect(page.getByRole("status")).toHaveText("1 texto");
   await expect(page.locator("mark")).toHaveText(["pluviae per silentia"]);
@@ -285,14 +289,14 @@ test("switches views keeping the search and filters after reloading", async ({
 test("opens a text from the index and returns to the same search", async ({
   page,
 }) => {
-  await page.goto("/?view=index&search=ignibus");
+  await page.goto("/?view=index&search=ignib");
 
   await page.getByRole("link", { name: "Malesuada cursus" }).click();
   await expect(page).toHaveURL(/\/texts\/malesuada-cursus$/);
   await expect(page).toHaveTitle("Malesuada cursus | Henry Galletto");
 
   await page.goBack();
-  await expect(page.getByRole("searchbox")).toHaveValue("ignibus");
+  await expect(page.getByRole("searchbox")).toHaveValue("ignib");
   await expect(indexTitles(page)).toHaveText(["Malesuada cursus"]);
   await expect(page.locator("mark").first()).toHaveText("ignibus");
 });
